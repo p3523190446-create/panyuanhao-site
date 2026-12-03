@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ImageLightbox from '../../components/ImageLightbox.astro';
 import { SITE_TITLE } from '../../consts';
 
 export async function getStaticPaths() {
@@ -21,7 +22,7 @@ const d = project.data;
 ---
 
 <BaseLayout title={`${d.title} · ${SITE_TITLE}`} description={d.summary}>
-  <article class="zhixing-container py-10 sm:py-14 max-w-3xl">
+  <article class="zhixing-container py-10 sm:py-14 max-w-5xl">
     <!-- 面包屑 -->
     <nav aria-label="页面路径" class="text-xs text-[var(--muted)] mb-7 flex flex-wrap items-center gap-2">
       <a href="/" class="hover:text-[var(--ink)]">首页</a>
@@ -31,7 +32,7 @@ const d = project.data;
       <span class="text-[var(--ink)]">{d.title}</span>
     </nav>
 
-    <!-- 头部元信息 -->
+    <!-- 1. 头部元信息与摘要 -->
     <header class="space-y-4 pb-8 border-b border-[var(--border)]">
       <div class="flex flex-wrap items-center gap-2.5 text-xs text-[var(--muted)]">
         <span class="font-mono-tabular text-[var(--accent)] font-medium">
@@ -56,7 +57,8 @@ const d = project.data;
       <h1 class="font-editorial text-3xl sm:text-5xl font-medium leading-[1.16] tracking-tight">
         {d.title}
       </h1>
-      <p class="text-base sm:text-lg text-[var(--accent)] leading-relaxed">{d.subtitle}</p>
+      <p class="text-base sm:text-lg text-[var(--accent)] leading-relaxed max-w-3xl">{d.subtitle}</p>
+      <p class="text-sm sm:text-base text-[var(--ink-soft)] leading-relaxed max-w-3xl">{d.summary}</p>
 
       <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[var(--border)] text-xs">
         <div>
@@ -74,7 +76,7 @@ const d = project.data;
       </div>
 
       {
-        (d.demoUrl || d.repoUrl) && (
+        (d.demoUrl || d.repoUrl || d.reflection) && (
           <div class="flex flex-wrap items-center gap-4 pt-2">
             {d.demoUrl && (
               <a href={d.demoUrl} target="_blank" rel="noopener noreferrer" class="btn-editorial-primary text-xs">
@@ -86,18 +88,34 @@ const d = project.data;
                 查看 GitHub 源码 ↗
               </a>
             )}
+            {d.reflection && (
+              <a href="#reflection" class="btn-editorial-secondary text-xs">
+                阅读赛后反思 ↓
+              </a>
+            )}
           </div>
         )
       }
     </header>
 
-    <!-- 验证边界醒目说明 -->
-    <section class="verify-callout my-8 text-sm leading-relaxed">
-      <div class="verify-label mb-1">已验证范围与客观边界</div>
-      <p class="text-[var(--ink)]">{d.verification}</p>
-    </section>
+    <!-- 2. 关键量化指标条（若有） -->
+    {
+      d.metrics && d.metrics.length > 0 && (
+        <section aria-label="关键工程实测指标" class="my-8">
+          <div class="metric-strip">
+            {d.metrics.map((m) => (
+              <div class="metric-card">
+                <div class="font-mono-tabular text-xl sm:text-2xl font-semibold text-[var(--ink)]">{m.value}</div>
+                <div class="text-xs font-medium text-[var(--accent)] mt-1">{m.label}</div>
+                {m.note && <div class="text-[11px] text-[var(--muted)] mt-1 leading-snug">{m.note}</div>}
+              </div>
+            ))}
+          </div>
+        </section>
+      )
+    }
 
-    <!-- 项目实图（支持点击打开原生 Lightbox 大图） -->
+    <!-- 3. 主视觉实图（支持点击打开原生 Lightbox 大图） -->
     {
       d.coverImage && (
         <figure class="my-8">
@@ -112,7 +130,7 @@ const d = project.data;
             <img
               src={d.coverImage}
               alt={d.coverAlt || d.title}
-              class="w-full h-auto block"
+              class="w-full h-auto max-h-[600px] object-contain block mx-auto"
             />
           </button>
           <figcaption class="mt-2.5 flex items-baseline justify-between gap-4 text-xs text-[var(--muted)]">
@@ -123,37 +141,397 @@ const d = project.data;
       )
     }
 
-    <!-- 详情正文 -->
-    <div class="zhixing-prose my-8">
-      <Content />
-    </div>
-
-    <!-- 补充图集 -->
+    <!-- 4. 我在团队中的核心作用与分工边界（重点高亮） -->
     {
-      d.gallery && d.gallery.length > 0 && (
-        <section class="my-10 space-y-5">
-          <h2 class="font-editorial text-xl font-medium border-b border-[var(--border)] pb-2">补充实测界面</h2>
-          {d.gallery.map((item) => (
-            <figure>
-              <button
-                type="button"
-                class="media-stage block w-full text-left cursor-zoom-in"
-                data-lightbox-trigger
-                data-src={item.src}
-                data-caption={item.caption}
-                aria-label={`放大查看 ${item.caption}`}
-              >
-                <img src={item.src} alt={item.caption} class="w-full h-auto block" loading="lazy" />
-              </button>
-              <figcaption class="mt-2.5 flex items-baseline justify-between gap-4 text-xs text-[var(--muted)]">
-                <span>{item.caption}</span>
-                <span class="whitespace-nowrap text-[var(--accent)]">点击看大图</span>
-              </figcaption>
-            </figure>
-          ))}
+      d.roleSpotlight && (
+        <section class="role-spotlight my-10 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+            <div class="role-spotlight-accent">
+              <div class="font-mono-tabular text-[11px] tracking-[0.14em] uppercase text-[var(--accent)]">
+                MY ROLE IN THIS TEAM
+              </div>
+              <h2 class="font-editorial text-xl sm:text-2xl font-medium mt-0.5">
+                我在团队中的作用 · {d.roleSpotlight.badge}
+              </h2>
+            </div>
+            {d.roleSpotlight.teamSize && (
+              <span class="tag-pill self-start sm:self-center text-xs">{d.roleSpotlight.teamSize}</span>
+            )}
+          </div>
+
+          <p class="text-sm text-[var(--ink-soft)] leading-relaxed">{d.roleSpotlight.summary}</p>
+
+          {(d.roleSpotlight.teamMembers || d.roleSpotlight.advisor) && (
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-[var(--surface-card)] border border-[var(--border)] rounded-xl p-3.5">
+              {d.roleSpotlight.teamMembers && (
+                <div>
+                  <span class="text-[var(--muted)]">团队成员：</span>
+                  <span class="font-medium text-[var(--ink)]">{d.roleSpotlight.teamMembers}</span>
+                </div>
+              )}
+              {d.roleSpotlight.advisor && (
+                <div>
+                  <span class="text-[var(--muted)]">指导老师：</span>
+                  <span class="font-medium text-[var(--ink)]">{d.roleSpotlight.advisor}</span>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-[var(--ink)]">本人具体主导与落地的核心工作</div>
+            <ol class="space-y-2 text-sm text-[var(--ink-soft)]">
+              {d.roleSpotlight.myContributions.map((item, i) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="font-mono-tabular text-xs font-semibold text-[var(--accent)] pt-0.5 flex-shrink-0">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span class="leading-relaxed">{item}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          {d.roleSpotlight.collaborationNote && (
+            <p class="text-xs text-[var(--muted)] pt-2 border-t border-[var(--border)] leading-relaxed">
+              分工与协同边界：{d.roleSpotlight.collaborationNote}
+            </p>
+          )}
         </section>
       )
     }
+
+    <!-- 5. 系统构成、模块拆解与模块间协作 -->
+    {
+      ((d.architectureFlow && d.architectureFlow.length > 0) || (d.modules && d.modules.length > 0)) && (
+        <section class="my-12 space-y-6" data-modules-section>
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[var(--border)] pb-3">
+            <div>
+              <p class="font-mono-tabular text-xs tracking-[0.16em] uppercase text-[var(--accent)]">
+                SYSTEM ARCHITECTURE & MODULES
+              </p>
+              <h2 class="font-editorial text-2xl sm:text-3xl font-medium mt-1">
+                系统构成模块与模块间协作
+              </h2>
+            </div>
+            {d.modules && d.modules.length > 0 && (
+              <button
+                type="button"
+                class="btn-editorial-secondary text-xs py-1.5 px-3.5 self-start sm:self-auto cursor-pointer"
+                data-toggle-all-modules
+              >
+                全部展开模块细节
+              </button>
+            )}
+          </div>
+
+          {d.architectureFlow && d.architectureFlow.length > 0 && (
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              {d.architectureFlow.map((node) => (
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 space-y-1.5">
+                  <div class="font-mono-tabular text-xs font-semibold text-[var(--accent)]">{node.step}</div>
+                  <div class="text-sm font-medium text-[var(--ink)]">{node.title}</div>
+                  <p class="text-xs text-[var(--muted)] leading-relaxed">{node.detail}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {d.modules && d.modules.length > 0 && (
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {d.modules.map((mod) => (
+                <div class="module-card flex flex-col justify-between gap-3">
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                      <span class="font-mono-tabular font-semibold text-[var(--accent)]">{mod.code}</span>
+                      {mod.category && <span class="tag-pill text-[11px]">{mod.category}</span>}
+                    </div>
+                    <h3 class="text-base font-medium leading-snug">{mod.name}</h3>
+                    {mod.busOrInterface && (
+                      <div class="font-mono-tabular text-[11px] text-[var(--muted)] bg-[var(--surface)] rounded-md px-2 py-1 border border-[var(--border)]">
+                        {mod.busOrInterface}
+                      </div>
+                    )}
+                    <p class="text-xs text-[var(--ink-soft)] leading-relaxed">{mod.summary}</p>
+                  </div>
+
+                  <details class="editorial-disclosure" data-module-detail>
+                    <summary class="py-2 px-3 text-xs">
+                      <span>展开协作关系与接口细节</span>
+                      <span class="editorial-disclosure-chevron" aria-hidden="true">+</span>
+                    </summary>
+                    <div class="editorial-disclosure-body px-3 pb-3 pt-2.5 space-y-2 text-xs">
+                      <div>
+                        <span class="font-semibold text-[var(--ink)]">模块协作：</span>
+                        <span class="text-[var(--ink-soft)] leading-relaxed">{mod.collaboration}</span>
+                      </div>
+                      {mod.details && mod.details.length > 0 && (
+                        <ul class="list-disc pl-4 space-y-1 text-[var(--muted)]">
+                          {mod.details.map((line) => (
+                            <li>{line}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </details>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )
+    }
+
+    <!-- 6. 真实研发与比赛过程时间线 -->
+    {
+      d.processTimeline && d.processTimeline.length > 0 && (
+        <section class="my-12 space-y-5">
+          <div class="border-b border-[var(--border)] pb-3">
+            <p class="font-mono-tabular text-xs tracking-[0.16em] uppercase text-[var(--accent)]">
+              PROCESS & REAL FIELD LOG
+            </p>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-medium mt-1">
+              真实研发、排障与竞赛推进过程
+            </h2>
+          </div>
+
+          <ol class="divide-y divide-[var(--border)] border-y border-[var(--border)]">
+            {d.processTimeline.map((step) => (
+              <li class="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-5 items-start">
+                <div class="sm:col-span-3 flex sm:flex-col items-baseline sm:items-start gap-2">
+                  <span class="font-mono-tabular text-xs font-semibold text-[var(--accent)]">{step.date}</span>
+                  <span class="tag-pill text-[11px]">{step.phase}</span>
+                </div>
+                <div class="sm:col-span-9 space-y-1">
+                  <h3 class="text-base font-medium text-[var(--ink)]">{step.title}</h3>
+                  <p class="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">{step.detail}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
+
+    <!-- 7. 过程与实测图集 -->
+    {
+      d.gallery && d.gallery.length > 0 && (
+        <section class="my-12 space-y-5">
+          <div class="border-b border-[var(--border)] pb-3">
+            <p class="font-mono-tabular text-xs tracking-[0.16em] uppercase text-[var(--accent)]">
+              FIELD PHOTOS & VERIFICATION GALLERY
+            </p>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-medium mt-1">
+              {d.galleryTitle || '过程实拍、硬件拆解与真机实测'}
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {d.gallery.map((item) => (
+              <figure class="space-y-2.5 flex flex-col">
+                <button
+                  type="button"
+                  class="media-stage w-full h-72 sm:h-80 flex items-center justify-center p-2 cursor-zoom-in bg-[var(--surface)]"
+                  data-lightbox-trigger
+                  data-src={item.src}
+                  data-caption={item.caption}
+                  aria-label={`放大查看 ${item.caption}`}
+                >
+                  <img src={item.src} alt={item.caption} class="max-h-full max-w-full w-auto h-auto object-contain rounded-lg block" loading="lazy" />
+                </button>
+                <figcaption class="flex items-start justify-between gap-3 text-xs text-[var(--muted)]">
+                  <span class="leading-relaxed">
+                    {item.tag && <span class="tag-pill text-[11px] mr-1.5">{item.tag}</span>}
+                    {item.caption}
+                  </span>
+                  <span class="whitespace-nowrap text-[var(--accent)] flex-shrink-0">放大 ↗</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <!-- 8. 官方红章公示与路演文件 -->
+    {
+      d.officialDocs && d.officialDocs.length > 0 && (
+        <section class="my-12 space-y-5">
+          <div class="border-b border-[var(--border)] pb-3">
+            <p class="font-mono-tabular text-xs tracking-[0.16em] uppercase text-[var(--accent)]">
+              OFFICIAL AWARD DOCUMENTS
+            </p>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-medium mt-1">
+              官方红章公示文件与评审材料
+            </h2>
+          </div>
+
+          <div class="space-y-6">
+            {d.officialDocs.map((doc) => (
+              <div class="doc-card space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
+                      <span>{doc.issuer}</span>
+                      <span>·</span>
+                      <span class="font-mono-tabular">{doc.date}</span>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-medium">{doc.title}</h3>
+                    <div class="text-xs font-semibold text-[var(--award-ink)]">{doc.rankHighlight}</div>
+                  </div>
+                  <a
+                    href={doc.pdfUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-editorial-primary text-xs py-2 px-4 self-start sm:self-center flex-shrink-0"
+                  >
+                    打开完整 PDF 原件 ↗
+                  </a>
+                </div>
+
+                {doc.previewImages && doc.previewImages.length > 0 && (
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[var(--border)]">
+                    {doc.previewImages.map((img) => (
+                      <figure class="space-y-2">
+                        <button
+                          type="button"
+                          class="media-stage block w-full text-left cursor-zoom-in aspect-[3/4] bg-white"
+                          data-lightbox-trigger
+                          data-src={img.src}
+                          data-caption={img.caption}
+                        >
+                          <img src={img.src} alt={img.caption} class="w-full h-full object-contain block" loading="lazy" />
+                        </button>
+                        <figcaption class="text-xs text-[var(--muted)] flex items-baseline justify-between gap-2">
+                          <span>{img.caption}</span>
+                          <span class="text-[var(--accent)] whitespace-nowrap">点击核验 ↗</span>
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <!-- 9. 可展开工程报告与深度技术复盘 -->
+    {
+      d.reports && d.reports.length > 0 && (
+        <section class="my-12 space-y-4">
+          <div class="border-b border-[var(--border)] pb-3">
+            <p class="font-mono-tabular text-xs tracking-[0.16em] uppercase text-[var(--accent)]">
+              ENGINEERING REPORTS & BENCHMARKS
+            </p>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-medium mt-1">
+              工程设计报告与实测技术复盘（点击展开深读）
+            </h2>
+          </div>
+
+          <div class="space-y-3">
+            {d.reports.map((report) => (
+              <details class="editorial-disclosure" open={report.defaultOpen || false}>
+                <summary>
+                  <div class="space-y-1 text-left">
+                    <div class="flex flex-wrap items-center gap-2">
+                      {report.tag && <span class="tag-pill text-[11px]">{report.tag}</span>}
+                      <span class="text-sm sm:text-base font-medium text-[var(--ink)]">{report.title}</span>
+                    </div>
+                    <p class="text-xs text-[var(--muted)] font-normal">{report.summary}</p>
+                  </div>
+                  <span class="editorial-disclosure-chevron" aria-hidden="true">+</span>
+                </summary>
+                <div class="editorial-disclosure-body pt-4 space-y-5">
+                  {report.sections.map((sec) => (
+                    <div class="space-y-2">
+                      <h3 class="text-sm sm:text-base font-semibold text-[var(--ink)]">{sec.heading}</h3>
+                      {sec.body && <p class="text-xs sm:text-sm text-[var(--ink-soft)] leading-relaxed">{sec.body}</p>}
+                      {sec.bullets && sec.bullets.length > 0 && (
+                        <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-[var(--ink-soft)] leading-relaxed">
+                          {sec.bullets.map((b) => (
+                            <li>{b}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <!-- 10. 详情正文（Markdown 正文） -->
+    <div class="zhixing-prose max-w-3xl my-10">
+      <Content />
+    </div>
+
+    <!-- 11. 赛后反思与自我迭代 -->
+    {
+      d.reflection && (
+        <section id="reflection" class="reflection-panel my-10 space-y-5 scroll-mt-24">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-[var(--border)]">
+            <div>
+              <p class="font-mono-tabular text-[11px] tracking-[0.16em] uppercase text-[var(--accent)]">
+                POST-MORTEM & REFLECTION
+              </p>
+              <h2 class="font-editorial text-xl sm:text-2xl font-medium mt-1">
+                {d.reflection.title}
+              </h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 self-start sm:self-end flex-shrink-0">
+              <span class="tag-pill text-[11px]">{d.reflection.badge || '赛后复盘'}</span>
+              <span class="font-mono-tabular text-xs text-[var(--muted)]">
+                复盘于 {d.reflection.date}
+              </span>
+            </div>
+          </div>
+
+          <blockquote class="reflection-verdict text-sm sm:text-base leading-relaxed">
+            {d.reflection.verdict}
+          </blockquote>
+
+          <ol class="space-y-4">
+            {d.reflection.points.map((point, i) => (
+              <li class="flex items-start gap-3">
+                <span class="font-mono-tabular text-xs font-semibold text-[var(--accent)] pt-0.5 flex-shrink-0">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <div class="space-y-1">
+                  <h3 class="text-sm sm:text-base font-medium text-[var(--ink)] leading-snug">
+                    {point.heading}
+                  </h3>
+                  <p class="text-xs sm:text-sm text-[var(--ink-soft)] leading-relaxed">
+                    {point.detail}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          {d.reflection.nextAction && (
+            <div class="pt-4 border-t border-[var(--border)] space-y-1.5">
+              <div class="font-mono-tabular text-[11px] tracking-[0.12em] uppercase text-[var(--accent)] font-semibold">
+                NEXT ITERATION · 带入下一战
+              </div>
+              <p class="text-xs sm:text-sm text-[var(--ink-soft)] leading-relaxed">
+                {d.reflection.nextAction}
+              </p>
+            </div>
+          )}
+        </section>
+      )
+    }
+
+    <!-- 12. 验证边界醒目说明 -->
+    <section class="verify-callout my-8 text-sm leading-relaxed max-w-3xl">
+      <div class="verify-label mb-1">已验证范围与客观边界</div>
+      <p class="text-[var(--ink)]">{d.verification}</p>
+    </section>
 
     <!-- 上下篇细线导航 -->
     <nav
@@ -187,53 +565,27 @@ const d = project.data;
     </nav>
   </article>
 
-  <!-- 原生 Dialog 大图查看器 -->
-  <dialog class="zhixing-lightbox" data-lightbox aria-label="项目图片放大预览">
-    <div class="flex items-center justify-between gap-4 px-4 py-3 border-b border-[var(--border)] text-xs">
-      <span class="text-[var(--muted)] truncate" data-lightbox-caption></span>
-      <button
-        type="button"
-        class="px-2.5 py-1 rounded-full border border-[var(--border)] text-[var(--ink)] hover:bg-[var(--surface)] cursor-pointer"
-        data-lightbox-close
-      >
-        关闭 (Esc)
-      </button>
-    </div>
-    <div class="p-3 bg-[var(--bg)] flex items-center justify-center">
-      <img src="" alt="" data-lightbox-img class="max-h-[78vh] w-auto object-contain rounded-lg" />
-    </div>
-  </dialog>
+  <ImageLightbox />
 </BaseLayout>
 
 <script>
-  function initProjectLightbox() {
-    const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
-    if (!dialog || dialog.dataset.bound === 'true') return;
-    dialog.dataset.bound = 'true';
+  function initModulesToggleAll() {
+    document.querySelectorAll<HTMLElement>('[data-modules-section]').forEach((sec) => {
+      const btn = sec.querySelector<HTMLButtonElement>('[data-toggle-all-modules]');
+      if (!btn || btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
 
-    const imgEl = dialog.querySelector<HTMLImageElement>('[data-lightbox-img]');
-    const captionEl = dialog.querySelector<HTMLElement>('[data-lightbox-caption]');
-    const closeBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-close]');
-
-    document.querySelectorAll<HTMLButtonElement>('[data-lightbox-trigger]').forEach((trigger) => {
-      trigger.addEventListener('click', () => {
-        const src = trigger.dataset.src || '';
-        const caption = trigger.dataset.caption || '';
-        if (imgEl) {
-          imgEl.src = src;
-          imgEl.alt = caption;
-        }
-        if (captionEl) captionEl.textContent = caption;
-        dialog.showModal();
+      btn.addEventListener('click', () => {
+        const details = sec.querySelectorAll<HTMLDetailsElement>('[data-module-detail]');
+        const anyClosed = Array.from(details).some((el) => !el.open);
+        details.forEach((el) => {
+          el.open = anyClosed;
+        });
+        btn.textContent = anyClosed ? '全部收起模块细节' : '全部展开模块细节';
       });
-    });
-
-    closeBtn?.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', (event) => {
-      if (event.target === dialog) dialog.close();
     });
   }
 
-  initProjectLightbox();
-  document.addEventListener('astro:page-load', initProjectLightbox);
+  initModulesToggleAll();
+  document.addEventListener('astro:page-load', initModulesToggleAll);
 </script>

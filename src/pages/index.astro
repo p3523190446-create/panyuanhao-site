@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectArchive from '../components/ProjectArchive.astro';
+import ImageLightbox from '../components/ImageLightbox.astro';
 import { AUTHOR, HONORS, MILESTONES, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 const allProjects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -9,7 +10,7 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
 ---
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
-  <!-- 1. 全幅无边框社论头屏：暖纸质感 + 沉稳排版 + 克制入场（绝不放单一子项目图或独立动效小框） -->
+  <!-- 1. 全幅无边框社论头屏：暖纸质感 + 沉稳排版 + 克制入场 -->
   <section class="hero-ambient pt-14 pb-14 sm:pt-24 sm:pb-20">
     <div class="zhixing-container">
       <div class="reveal is-visible inline-flex items-center gap-2.5 text-xs tracking-[0.12em] text-[var(--muted)] mb-6">
@@ -24,7 +25,7 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
       <div class="mt-10 sm:mt-14 pt-8 border-t border-[var(--border)] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         <div class="reveal is-visible lg:col-span-7 space-y-6">
           <p class="text-base sm:text-lg text-[var(--ink-soft)] leading-relaxed max-w-2xl">
-            我是<strong class="text-[var(--ink)] font-semibold">潘元昊</strong>，关注嵌入式控制、边缘视觉防错与贴近现场的工程交付。这里按真实职责、实物状态与可核验边界，记录大一以来做过的 {allProjects.length} 项软硬件系统、开源工具与竞赛作品。
+            我是<strong class="text-[var(--ink)] font-semibold">潘元昊</strong>，关注嵌入式控制、边缘视觉防错与贴近现场的工程交付。这里按<strong class="text-[var(--ink)] font-medium">真实职责、模块协作、现场过程与官方公示依据</strong>，记录大一以来做过的 {allProjects.length} 项软硬件系统、开源工具与竞赛作品。
           </p>
 
           <div class="flex flex-wrap items-center gap-4">
@@ -52,7 +53,9 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
           </div>
           <div class="py-3 flex items-baseline justify-between gap-4">
             <dt class="font-mono-tabular text-xs text-[var(--muted)]">已核实荣誉</dt>
-            <dd class="font-medium text-[var(--ink)] text-right">挑战杯院赛一等奖（帧序智护）</dd>
+            <dd class="font-medium text-[var(--ink)] text-right">
+              鸿蒙智联特等奖（全场第一）· 挑战杯院赛一等奖（晋级校赛）
+            </dd>
           </div>
           <div class="py-3 flex items-baseline justify-between gap-4">
             <dt class="font-mono-tabular text-xs text-[var(--muted)]">核心主线</dt>
@@ -63,7 +66,7 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
     </div>
   </section>
 
-  <!-- 2. 精选代表作：12 栏交替社论长卷展陈（图归项目自身，绝不跨项贴奖） -->
+  <!-- 2. 精选代表作：台前简洁预览（图文均衡对齐，详情页承载过程、模块拆解与官方证明） -->
   <section id="featured" class="py-16 sm:py-20 border-b border-[var(--border)]">
     <div class="zhixing-container">
       <div class="reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
@@ -73,7 +76,7 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
           </p>
           <h2 class="text-3xl sm:text-4xl font-medium tracking-tight">精选代表作</h2>
           <p class="text-sm text-[var(--muted)] mt-2">
-            四项最具代表性的真实交付与联调项目，每一项均写明本人职责与验证边界。
+            台前先看系统形态与核心定位；点击任意项目即可进入完整档案，查看模块构成协作、过程实拍、工程报告与红章公示。
           </p>
         </div>
         <a href="/projects/" class="editorial-link text-sm">
@@ -138,24 +141,26 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
 
                   <p class="text-sm text-[var(--ink-soft)] leading-relaxed">{d.summary}</p>
 
-                  <div class="verify-note text-xs leading-relaxed">
-                    <span class="verify-label block mb-0.5">已验证范围与边界</span>
-                    <span class="text-[var(--muted)]">{d.verification}</span>
-                  </div>
+                  {d.metrics && d.metrics.length > 0 && (
+                    <dl class="grid grid-cols-3 gap-3 py-3 border-y border-[var(--border)]">
+                      {d.metrics.slice(0, 3).map((m) => (
+                        <div class="min-w-0">
+                          <dt class="font-mono-tabular text-sm font-semibold text-[var(--ink)] truncate">{m.value}</dt>
+                          <dd class="text-[11px] text-[var(--muted)] mt-0.5 truncate">{m.label}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
 
                   <div class="text-xs text-[var(--muted)]">
-                    职责：<strong class="text-[var(--ink)] font-medium">{d.role}</strong>
+                    我的作用：<strong class="text-[var(--ink)] font-medium">
+                      {d.roleSpotlight ? d.roleSpotlight.badge : d.role}
+                    </strong>
                   </div>
 
-                  <div class="flex flex-wrap gap-1.5">
-                    {d.stack.slice(0, 4).map((tech) => (
-                      <span class="tag-pill text-[11px]">{tech}</span>
-                    ))}
-                  </div>
-
-                  <div class="flex flex-wrap items-center gap-5 pt-2">
+                  <div class="flex flex-wrap items-center gap-5 pt-1">
                     <a href={`/projects/${project.id}/`} class="editorial-link text-sm">
-                      阅读完整记录 →
+                      了解完整过程与模块拆解 →
                     </a>
                     {d.demoUrl && (
                       <a
@@ -182,39 +187,65 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
     <ProjectArchive projects={allProjects} />
   </div>
 
-  <!-- 4. 荣誉与真实成长轨迹（Sticky 章节栏） -->
+  <!-- 4. 荣誉与真实成长轨迹（Sticky 章节栏 + 官方红章公示预览） -->
   <section id="honors" class="py-16 sm:py-20 border-b border-[var(--border)]">
     <div class="zhixing-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-      <div class="reveal lg:col-span-4 lg:sticky lg:top-24 space-y-4">
+      <div class="reveal lg:col-span-5 lg:sticky lg:top-24 space-y-4">
         <p class="font-mono-tabular text-xs tracking-[0.18em] uppercase text-[var(--accent)]">
           03 / HONORS & TIMELINE
         </p>
-        <h2 class="text-3xl font-medium tracking-tight">荣誉与真实轨迹</h2>
+        <h2 class="text-3xl font-medium tracking-tight">官方公示荣誉与真实轨迹</h2>
         <p class="text-sm text-[var(--muted)] leading-relaxed">
-          只把已有明确结果的奖项记为获奖；其余仍在联调、备赛或等候评审的项目如实标出当前节点。
+          两项比赛均已附学院红章结果公示原件与排名页截图，明确写清赛事名次与本人在团队中的实际作用；其余在研项目如实标注当前节点。
         </p>
 
-        {
-          HONORS.map((honor) => (
-            <div class="mt-4 p-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="award-pill">★ 已核实奖项</span>
-                <span class="font-mono-tabular text-xs text-[var(--muted)]">{honor.date}</span>
+        <div class="space-y-4 pt-1">
+          {
+            HONORS.map((honor) => (
+              <div class="p-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="award-pill">★ 已核实红章公示</span>
+                  <span class="font-mono-tabular text-xs text-[var(--muted)]">{honor.date}</span>
+                </div>
+                <h3 class="text-lg font-medium leading-snug">{honor.title}</h3>
+                <div class="text-xs font-medium text-[var(--ink-soft)]">{honor.rank}</div>
+                <div class="text-xs text-[var(--muted)]">
+                  团队职责：<strong class="text-[var(--ink)] font-medium">{honor.role}</strong>
+                </div>
+                <p class="text-xs text-[var(--muted)]">
+                  关联作品：
+                  <a href={`/projects/${honor.projectSlug}/`} class="editorial-link text-xs">
+                    {honor.projectTitle}
+                  </a>
+                </p>
+                <p class="text-xs text-[var(--muted)] leading-relaxed">{honor.note}</p>
+
+                <div class="pt-2 border-t border-[var(--border)] flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
+                    data-lightbox-trigger
+                    data-src={honor.docPreview}
+                    data-caption={honor.docPreviewCaption}
+                  >
+                    预览红章公示名单 ↗
+                  </button>
+                  <a
+                    href={honor.docPdf}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-xs text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
+                  >
+                    打开完整官方 PDF ↗
+                  </a>
+                </div>
               </div>
-              <h3 class="text-lg font-medium">{honor.title}</h3>
-              <p class="text-xs text-[var(--muted)]">
-                关联作品：
-                <a href={`/projects/${honor.projectSlug}/`} class="editorial-link text-xs">
-                  {honor.projectTitle}
-                </a>
-              </p>
-              <p class="text-xs text-[var(--muted)] leading-relaxed">{honor.note}</p>
-            </div>
-          ))
-        }
+            ))
+          }
+        </div>
       </div>
 
-      <div class="reveal lg:col-span-8">
+      <div class="reveal lg:col-span-7">
         <ol class="divide-y divide-[var(--border)] border-y border-[var(--border)]">
           {
             MILESTONES.map((m) => (
@@ -264,7 +295,7 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
             GitHub ↗
           </a>
         </div>
-        <p class="text-xs text-[var(--muted)]">{AUTHOR.emailNote}</p>
+        {AUTHOR.emailNote && <p class="text-xs text-[var(--muted)]">{AUTHOR.emailNote}</p>}
       </div>
 
       <div class="reveal lg:col-span-8 divide-y divide-[var(--border)] border-y border-[var(--border)]">
@@ -298,4 +329,6 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
       </div>
     </div>
   </section>
+
+  <ImageLightbox />
 </BaseLayout>

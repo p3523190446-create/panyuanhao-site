@@ -15,6 +15,13 @@ stack:
   - 'Selenium WebDriver'
   - '自动化断言'
   - '截图存证'
+roleSpotlight:
+  badge: '个人独立编码与备赛复盘'
+  teamSize: '个人练习项目'
+  summary: '为备战 Web 个人赛独立搭建 Python + Selenium 环境，按正式业务规则编写并执行 27 条自动化回归脚本（26 条通过），精准定位 1 条门店字段校验异常并留存截图与 JSON 报告。'
+  myContributions:
+    - '搭建本地独立 Selenium 测试框架并实现失败分支自动截图与 JSON 报告归档。'
+    - '如实标注因时间冲突错过当届正式预选赛，本仓库作为真实自动化工程训练归档。'
 repoUrl: 'https://github.com/p3523190446-create/web-testing-selenium'
 ---
 

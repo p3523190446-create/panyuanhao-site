@@ -306,6 +306,145 @@ html[data-theme='dark'] {
     letter-spacing: 0.04em;
   }
 
+  /* 社论式关键指标条 */
+  .metric-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  @media (min-width: 768px) {
+    .metric-strip {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .metric-card {
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 14px 16px;
+  }
+
+  /* 团队作用高光卡片 */
+  .role-spotlight {
+    border-radius: 18px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    padding: 20px 22px;
+    position: relative;
+  }
+
+  .role-spotlight-accent {
+    border-left: 3px solid var(--accent);
+    padding-left: 12px;
+  }
+
+  /* 模块组成与协作卡 */
+  .module-card {
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--surface-card);
+    padding: 16px 18px;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .module-card:hover {
+    border-color: var(--border-strong);
+  }
+
+  /* 社论原生折叠展开抽屉 (<details>) */
+  .editorial-disclosure {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface-card);
+    overflow: hidden;
+    transition: border-color 0.2s ease;
+  }
+
+  .editorial-disclosure[open] {
+    border-color: var(--border-strong);
+  }
+
+  .editorial-disclosure > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    user-select: none;
+    transition: background-color 0.2s ease;
+  }
+
+  .editorial-disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .editorial-disclosure > summary:hover {
+    background: var(--surface);
+  }
+
+  .editorial-disclosure-chevron {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    line-height: 1;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+  }
+
+  .editorial-disclosure[open] > summary .editorial-disclosure-chevron {
+    transform: rotate(45deg);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .editorial-disclosure-body {
+    padding: 0 16px 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* 官方红章文件卡 */
+  .doc-card {
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 18px 20px;
+  }
+
+  /* 赛后反思与自我迭代面板 */
+  .reflection-panel {
+    border-radius: 18px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    padding: 18px 18px;
+  }
+
+  @media (min-width: 640px) {
+    .reflection-panel {
+      padding: 24px 28px;
+    }
+  }
+
+  .reflection-verdict {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 12px 12px 0;
+    padding: 14px 18px;
+    color: var(--ink);
+  }
+
   /* 全量项目手风琴抽屉 (grid-template-rows 平滑展开) */
   .ledger-drawer {
     display: grid;
@@ -344,7 +483,7 @@ html[data-theme='dark'] {
     transform: none;
   }
 
-  /* 详情页大图 Lightbox */
+  /* 详情页 / 荣誉页大图 Lightbox */
   dialog.zhixing-lightbox {
     margin: auto;
     max-width: min(94vw, 1180px);

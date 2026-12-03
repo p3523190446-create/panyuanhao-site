@@ -24,7 +24,7 @@ const counts = Object.fromEntries(
           </p>
           <h2 class="text-3xl sm:text-4xl font-medium tracking-tight">全部做过的项目总目</h2>
           <p class="text-sm text-[var(--muted)] mt-2 max-w-2xl">
-            按序号整理大一以来的全部 {projects.length} 项软硬件、边缘 AI、产品与开源实践；点击任意一行可展开摘要与验证边界，或直接进入详情页。
+            按序号整理大一以来的全部 {projects.length} 项软硬件、边缘 AI、产品与开源实践；点击任意一行可展开摘要、核心指标与验证边界，或直接进入完整工程档案。
           </p>
         </div>
         <div class="font-mono-tabular text-xs text-[var(--muted)]" data-archive-count aria-live="polite">
@@ -76,7 +76,19 @@ const counts = Object.fromEntries(
     {
       projects.map((project) => {
         const d = project.data;
-        const searchIndex = [d.title, d.subtitle, d.category, d.context, d.role, d.status, d.summary, ...d.stack]
+        const searchIndex = [
+          d.title,
+          d.subtitle,
+          d.category,
+          d.context,
+          d.role,
+          d.status,
+          d.award || '',
+          d.summary,
+          d.reflection?.title || '',
+          d.reflection ? '赛后反思 复盘' : '',
+          ...d.stack
+        ]
           .join(' ')
           .toLowerCase();
         return (
@@ -135,7 +147,7 @@ const counts = Object.fromEntries(
               </div>
             </div>
 
-            <!-- 展开态抽屉：真实缩略图（若有）、职责、验证边界与外链 -->
+            <!-- 展开态抽屉：真实缩略图（若有）、职责、模块摘要、验证边界与外链 -->
             <div class="ledger-drawer">
               <div class="ledger-drawer-inner">
                 <div class="pb-6 pl-11 pr-2 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -164,6 +176,26 @@ const counts = Object.fromEntries(
                         本人职责：<strong class="text-[var(--ink)] font-medium">{d.role}</strong>
                       </div>
                     </div>
+
+                    {
+                      ((d.modules && d.modules.length > 0) ||
+                        (d.reports && d.reports.length > 0) ||
+                        (d.officialDocs && d.officialDocs.length > 0) ||
+                        Boolean(d.reflection)) && (
+                        <div class="flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink-soft)]">
+                          {d.modules && d.modules.length > 0 && (
+                            <span class="tag-pill">含 {d.modules.length} 个模块组成与协作说明</span>
+                          )}
+                          {d.reports && d.reports.length > 0 && (
+                            <span class="tag-pill">含 {d.reports.length} 份可展开工程报告</span>
+                          )}
+                          {d.officialDocs && d.officialDocs.length > 0 && (
+                            <span class="tag-pill">附官方红章公示文件</span>
+                          )}
+                          {d.reflection && <span class="tag-pill">含赛后反思复盘</span>}
+                        </div>
+                      )
+                    }
 
                     <div class="verify-note text-xs leading-relaxed">
                       <span class="verify-label mr-2">验证边界</span>

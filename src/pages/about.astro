@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ImageLightbox from '../components/ImageLightbox.astro';
 import { AUTHOR, HONORS, MILESTONES, SITE_TITLE } from '../consts';
 ---
 
@@ -34,30 +35,55 @@ import { AUTHOR, HONORS, MILESTONES, SITE_TITLE } from '../consts';
         <div class="font-mono-tabular text-xs text-[var(--accent)]">RECORD STANDARD</div>
         <h2 class="text-2xl font-medium">记录与边界原则</h2>
         <p class="text-sm text-[var(--muted)] leading-relaxed">
-          知行空间仅公开真实做过的项目、开源工具与已核实成果；每项均明确区分“示例演示 / 本地验证 / 实车真机验收”，不把开发阶段包装成商业成品。
+          知行空间仅公开真实做过的项目、开源工具与已核实成果；每项均明确区分“示例演示 / 本地验证 / 实车真机验收”，并写清个人在团队中的真实作用与官方公示依据。
         </p>
       </div>
     </section>
 
     <section class="space-y-6 pb-10 border-b border-[var(--border)]">
-      <h2 class="text-2xl font-medium">已核实荣誉与推进记录</h2>
-      {
-        HONORS.map((h) => (
-          <div class="p-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1.5">
-              <span class="award-pill">★ {h.title}</span>
-              <div class="text-sm text-[var(--muted)]">
+      <h2 class="text-2xl font-medium">已核实荣誉与官方公示</h2>
+      <div class="space-y-4">
+        {
+          HONORS.map((h) => (
+            <div class="p-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="award-pill">★ {h.title}</span>
+                <span class="font-mono-tabular text-xs text-[var(--muted)]">{h.date}</span>
+              </div>
+              <div class="text-xs font-medium text-[var(--ink)]">{h.rank}</div>
+              <div class="text-xs text-[var(--muted)]">
+                本人角色：<strong class="text-[var(--ink)] font-medium">{h.role}</strong>
+              </div>
+              <div class="text-xs text-[var(--muted)]">
                 关联作品：
-                <a href={`/projects/${h.projectSlug}/`} class="editorial-link text-sm">
+                <a href={`/projects/${h.projectSlug}/`} class="editorial-link text-xs">
                   {h.projectTitle}
                 </a>
               </div>
-              <p class="text-xs text-[var(--muted)]">{h.note}</p>
+              <p class="text-xs text-[var(--muted)] leading-relaxed">{h.note}</p>
+              <div class="pt-2 border-t border-[var(--border)] flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  class="text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
+                  data-lightbox-trigger
+                  data-src={h.docPreview}
+                  data-caption={h.docPreviewCaption}
+                >
+                  放大查看红章公示名单 ↗
+                </button>
+                <a
+                  href={h.docPdf}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-xs text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
+                >
+                  下载 / 查看官方 PDF 原件 ↗
+                </a>
+              </div>
             </div>
-            <span class="font-mono-tabular text-xs text-[var(--muted)]">{h.date}</span>
-          </div>
-        ))
-      }
+          ))
+        }
+      </div>
 
       <ol class="divide-y divide-[var(--border)] border-y border-[var(--border)]">
         {
@@ -85,8 +111,10 @@ import { AUTHOR, HONORS, MILESTONES, SITE_TITLE } from '../consts';
             {AUTHOR.githubUrl} ↗
           </a>
         </div>
-        <div>{AUTHOR.emailNote}</div>
+        {AUTHOR.emailNote && <div>{AUTHOR.emailNote}</div>}
       </div>
     </section>
   </div>
+
+  <ImageLightbox />
 </BaseLayout>

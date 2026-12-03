@@ -17,6 +17,13 @@ stack:
   - '动画与降动效支持'
 coverImage: '/images/projects/zhixu-desktop.png'
 coverAlt: '《知序》桌面端学习概览截图：展示前端、Python、计算机基础题库入口、正确率与最近 7 次成绩趋势图'
+roleSpotlight:
+  badge: '独立全栈开发 · 社团技术考核作品'
+  teamSize: '个人独立开发'
+  summary: '独立完成从前端答题交互、后端状态持久化校验到错题池自动流转的全栈开发，在考核工程中落实“不造假历史成绩、支持降动效”的工程细节。'
+  myContributions:
+    - '实现刷新不丢题的答题状态持久化与交卷服务端计时校验。'
+    - '设计错题自动入池与复练答对后自动移出的学习闭环及成绩趋势图表。'
 repoUrl: 'https://github.com/p3523190446-create/zhixu-interview'
 ---
 

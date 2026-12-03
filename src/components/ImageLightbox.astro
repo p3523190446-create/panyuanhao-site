@@ -1,0 +1,53 @@
+<!-- 原生 Dialog 大图查看器（供首页荣誉公示、关于页、项目详情页共用） -->
+<dialog class="zhixing-lightbox" data-lightbox aria-label="图片放大预览">
+  <div class="flex items-center justify-between gap-4 px-4 py-3 border-b border-[var(--border)] text-xs">
+    <span class="text-[var(--muted)] truncate" data-lightbox-caption></span>
+    <button
+      type="button"
+      class="px-2.5 py-1 rounded-full border border-[var(--border)] text-[var(--ink)] hover:bg-[var(--surface)] cursor-pointer flex-shrink-0"
+      data-lightbox-close
+    >
+      关闭 (Esc)
+    </button>
+  </div>
+  <div class="p-3 bg-[var(--bg)] flex items-center justify-center">
+    <img alt="" data-lightbox-img class="max-h-[78vh] w-auto object-contain rounded-lg" />
+  </div>
+</dialog>
+
+<script>
+  function initZhixingLightbox() {
+    const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+    if (!dialog) return;
+
+    const imgEl = dialog.querySelector<HTMLImageElement>('[data-lightbox-img]');
+    const captionEl = dialog.querySelector<HTMLElement>('[data-lightbox-caption]');
+    const closeBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-close]');
+
+    if (dialog.dataset.bound !== 'true') {
+      dialog.dataset.bound = 'true';
+      closeBtn?.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('[data-lightbox-trigger]').forEach((trigger) => {
+      if (trigger.dataset.lightboxBound === 'true') return;
+      trigger.dataset.lightboxBound = 'true';
+      trigger.addEventListener('click', () => {
+        const src = trigger.dataset.src || '';
+        const caption = trigger.dataset.caption || '';
+        if (imgEl) {
+          imgEl.src = src;
+          imgEl.alt = caption;
+        }
+        if (captionEl) captionEl.textContent = caption;
+        dialog.showModal();
+      });
+    });
+  }
+
+  initZhixingLightbox();
+  document.addEventListener('astro:page-load', initZhixingLightbox);
+</script>
