@@ -20,7 +20,7 @@ const { title, description } = Astro.props;
     <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[var(--ink)] focus:text-[var(--bg)]"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded focus:bg-[var(--ink)] focus:text-[var(--bg)]"
     >
       跳到正文内容
     </a>
@@ -31,7 +31,7 @@ const { title, description } = Astro.props;
     <SiteFooter />
 
     <script>
-      function setupEditorialMotion() {
+      function setupIndustrialMotion() {
         const bar = document.querySelector<HTMLElement>('[data-reading-progress]');
         let ticking = false;
 
@@ -57,37 +57,47 @@ const { title, description } = Astro.props;
           window.addEventListener('resize', onScroll, { passive: true });
         }
 
-        const reveals = document.querySelectorAll<HTMLElement>('.reveal');
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduced || !('IntersectionObserver' in window)) {
-          reveals.forEach((el) => el.classList.add('is-visible'));
-          return;
-        }
+        document.querySelectorAll<HTMLElement>('[data-spot]').forEach((card) => {
+          if (card.dataset.spotBound === 'true') return;
+          card.dataset.spotBound = 'true';
+          card.addEventListener('pointermove', (event) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+            card.style.setProperty('--my', `${event.clientY - rect.top}px`);
+          });
+        });
 
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                observer.unobserve(entry.target);
-              }
-            });
-          },
-          { threshold: 0.04, rootMargin: '0px 0px -3% 0px' }
-        );
-
-        reveals.forEach((el) => {
-          const rect = el.getBoundingClientRect();
-          if (rect.top < window.innerHeight * 1.1) {
-            el.classList.add('is-visible');
-          } else {
-            observer.observe(el);
-          }
+        document.querySelectorAll<HTMLButtonElement>('[data-copy-text]').forEach((btn) => {
+          if (btn.dataset.copyBound === 'true') return;
+          btn.dataset.copyBound = 'true';
+          const originalLabel = btn.textContent || '复制';
+          btn.addEventListener('click', async () => {
+            const value = btn.dataset.copyText || '';
+            if (!value) return;
+            try {
+              await navigator.clipboard.writeText(value);
+            } catch {
+              const ta = document.createElement('textarea');
+              ta.value = value;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              (document as unknown as { execCommand?: (cmd: string) => boolean }).execCommand?.('copy');
+              ta.remove();
+            }
+            btn.dataset.copied = 'true';
+            btn.textContent = '已复制 ✓';
+            window.setTimeout(() => {
+              delete btn.dataset.copied;
+              btn.textContent = originalLabel;
+            }, 2000);
+          });
         });
       }
 
-      setupEditorialMotion();
-      document.addEventListener('astro:page-load', setupEditorialMotion);
+      setupIndustrialMotion();
+      document.addEventListener('astro:page-load', setupIndustrialMotion);
     </script>
   </body>
 </html>

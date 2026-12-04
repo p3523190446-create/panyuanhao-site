@@ -35,7 +35,7 @@ const d = project.data;
     <!-- 1. 头部元信息与摘要 -->
     <header class="space-y-4 pb-8 border-b border-[var(--border)]">
       <div class="flex flex-wrap items-center gap-2.5 text-xs text-[var(--muted)]">
-        <span class="font-mono-tabular text-[var(--accent)] font-medium">
+        <span class="font-mono-tabular text-[var(--accent-text)] font-semibold">
           #{String(d.order).padStart(2, '0')}
         </span>
         <span>·</span>
@@ -54,10 +54,10 @@ const d = project.data;
         )
       }
 
-      <h1 class="font-editorial text-3xl sm:text-5xl font-medium leading-[1.16] tracking-tight">
+      <h1 class="text-3xl sm:text-5xl font-bold leading-[1.14] tracking-[0.01em]">
         {d.title}
       </h1>
-      <p class="text-base sm:text-lg text-[var(--accent)] leading-relaxed max-w-3xl">{d.subtitle}</p>
+      <p class="text-base sm:text-lg text-[var(--accent-text)] leading-relaxed max-w-3xl">{d.subtitle}</p>
       <p class="text-sm sm:text-base text-[var(--ink-soft)] leading-relaxed max-w-3xl">{d.summary}</p>
 
       <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[var(--border)] text-xs">
@@ -105,9 +105,9 @@ const d = project.data;
           <div class="metric-strip">
             {d.metrics.map((m) => (
               <div class="metric-card">
-                <div class="font-mono-tabular text-xl sm:text-2xl font-semibold text-[var(--ink)]">{m.value}</div>
-                <div class="text-xs font-medium text-[var(--accent)] mt-1">{m.label}</div>
-                {m.note && <div class="text-[11px] text-[var(--muted)] mt-1 leading-snug">{m.note}</div>}
+                <div class="font-mono-tabular text-xl sm:text-2xl font-bold text-[var(--ink)]">{m.value}</div>
+                <div class="text-[13px] font-semibold text-[var(--accent-text)] mt-1">{m.label}</div>
+                {m.note && <div class="text-xs text-[var(--muted)] mt-1 leading-snug">{m.note}</div>}
               </div>
             ))}
           </div>
@@ -135,7 +135,7 @@ const d = project.data;
           </button>
           <figcaption class="mt-2.5 flex items-baseline justify-between gap-4 text-xs text-[var(--muted)]">
             <span>{d.coverAlt}</span>
-            <span class="whitespace-nowrap text-[var(--accent)]">点击看大图</span>
+            <span class="whitespace-nowrap text-[var(--accent-text)]">点击看大图</span>
           </figcaption>
         </figure>
       )
@@ -147,10 +147,7 @@ const d = project.data;
         <section class="role-spotlight my-10 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
             <div class="role-spotlight-accent">
-              <div class="font-mono-tabular text-[11px] tracking-[0.14em] uppercase text-[var(--accent)]">
-                MY ROLE IN THIS TEAM
-              </div>
-              <h2 class="font-editorial text-xl sm:text-2xl font-medium mt-0.5">
+              <h2 class="text-xl sm:text-2xl font-bold">
                 我在团队中的作用 · {d.roleSpotlight.badge}
               </h2>
             </div>
@@ -162,7 +159,7 @@ const d = project.data;
           <p class="text-sm text-[var(--ink-soft)] leading-relaxed">{d.roleSpotlight.summary}</p>
 
           {(d.roleSpotlight.teamMembers || d.roleSpotlight.advisor) && (
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-[var(--surface-card)] border border-[var(--border)] rounded-xl p-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-[var(--surface)] border border-[var(--border)] rounded p-3.5">
               {d.roleSpotlight.teamMembers && (
                 <div>
                   <span class="text-[var(--muted)]">团队成员：</span>
@@ -207,10 +204,7 @@ const d = project.data;
         <section class="my-12 space-y-6" data-modules-section>
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[var(--border)] pb-3">
             <div>
-              <p class="font-mono-tabular text-xs tracking-[0.16em] uppercase text-[var(--accent)]">
-                SYSTEM ARCHITECTURE & MODULES
-              </p>
-              <h2 class="font-editorial text-2xl sm:text-3xl font-medium mt-1">
+              <h2 class="text-2xl sm:text-3xl font-bold">
                 系统构成模块与模块间协作
               </h2>
             </div>
@@ -228,9 +222,9 @@ const d = project.data;
           {d.architectureFlow && d.architectureFlow.length > 0 && (
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               {d.architectureFlow.map((node) => (
-                <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 space-y-1.5">
-                  <div class="font-mono-tabular text-xs font-semibold text-[var(--accent)]">{node.step}</div>
-                  <div class="text-sm font-medium text-[var(--ink)]">{node.title}</div>
+                <div class="rounded border border-[var(--border-strong)] bg-[var(--surface-card)] p-3.5 space-y-1.5">
+                  <div class="font-mono-tabular text-xs font-semibold text-[var(--accent-text)]">{node.step}</div>
+                  <div class="text-sm font-semibold text-[var(--ink)]">{node.title}</div>
                   <p class="text-xs text-[var(--muted)] leading-relaxed">{node.detail}</p>
                 </div>
               ))}
@@ -287,10 +281,7 @@ const d = project.data;
       d.processTimeline && d.processTimeline.length > 0 && (
         <section class="my-12 space-y-5">
           <div class="border-b border-[var(--border)] pb-3">
-            <p class="font-mono-tabular text-xs tracking-[0.16em] uppercase text-[var(--accent)]">
-              PROCESS & REAL FIELD LOG
-            </p>
-            <h2 class="font-editorial text-2xl sm:text-3xl font-medium mt-1">
+            <h2 class="text-2xl sm:text-3xl font-bold">
               真实研发、排障与竞赛推进过程
             </h2>
           </div>
@@ -299,11 +290,11 @@ const d = project.data;
             {d.processTimeline.map((step) => (
               <li class="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-5 items-start">
                 <div class="sm:col-span-3 flex sm:flex-col items-baseline sm:items-start gap-2">
-                  <span class="font-mono-tabular text-xs font-semibold text-[var(--accent)]">{step.date}</span>
+                  <span class="font-mono-tabular text-xs font-semibold text-[var(--accent-text)]">{step.date}</span>
                   <span class="tag-pill text-[11px]">{step.phase}</span>
                 </div>
                 <div class="sm:col-span-9 space-y-1">
-                  <h3 class="text-base font-medium text-[var(--ink)]">{step.title}</h3>
+                  <h3 class="text-base font-semibold text-[var(--ink)]">{step.title}</h3>
                   <p class="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">{step.detail}</p>
                 </div>
               </li>
@@ -318,10 +309,7 @@ const d = project.data;
       d.gallery && d.gallery.length > 0 && (
         <section class="my-12 space-y-5">
           <div class="border-b border-[var(--border)] pb-3">
-            <p class="font-mono-tabular text-xs tracking-[0.16em] uppercase text-[var(--accent)]">
-              FIELD PHOTOS & VERIFICATION GALLERY
-            </p>
-            <h2 class="font-editorial text-2xl sm:text-3xl font-medium mt-1">
+            <h2 class="text-2xl sm:text-3xl font-bold">
               {d.galleryTitle || '过程实拍、硬件拆解与真机实测'}
             </h2>
           </div>
@@ -337,14 +325,14 @@ const d = project.data;
                   data-caption={item.caption}
                   aria-label={`放大查看 ${item.caption}`}
                 >
-                  <img src={item.src} alt={item.caption} class="max-h-full max-w-full w-auto h-auto object-contain rounded-lg block" loading="lazy" />
+                  <img src={item.src} alt={item.caption} class="max-h-full max-w-full w-auto h-auto object-contain rounded block" loading="lazy" />
                 </button>
                 <figcaption class="flex items-start justify-between gap-3 text-xs text-[var(--muted)]">
                   <span class="leading-relaxed">
                     {item.tag && <span class="tag-pill text-[11px] mr-1.5">{item.tag}</span>}
                     {item.caption}
                   </span>
-                  <span class="whitespace-nowrap text-[var(--accent)] flex-shrink-0">放大 ↗</span>
+                  <span class="whitespace-nowrap text-[var(--accent-text)] flex-shrink-0">放大 ↗</span>
                 </figcaption>
               </figure>
             ))}
@@ -358,10 +346,7 @@ const d = project.data;
       d.officialDocs && d.officialDocs.length > 0 && (
         <section class="my-12 space-y-5">
           <div class="border-b border-[var(--border)] pb-3">
-            <p class="font-mono-tabular text-xs tracking-[0.16em] uppercase text-[var(--accent)]">
-              OFFICIAL AWARD DOCUMENTS
-            </p>
-            <h2 class="font-editorial text-2xl sm:text-3xl font-medium mt-1">
+            <h2 class="text-2xl sm:text-3xl font-bold">
               官方红章公示文件与评审材料
             </h2>
           </div>
@@ -399,12 +384,13 @@ const d = project.data;
                           data-lightbox-trigger
                           data-src={img.src}
                           data-caption={img.caption}
+                          aria-label={`放大核验：${img.caption}`}
                         >
                           <img src={img.src} alt={img.caption} class="w-full h-full object-contain block" loading="lazy" />
                         </button>
-                        <figcaption class="text-xs text-[var(--muted)] flex items-baseline justify-between gap-2">
+                        <figcaption class="text-[13px] text-[var(--muted)] flex items-baseline justify-between gap-2">
                           <span>{img.caption}</span>
-                          <span class="text-[var(--accent)] whitespace-nowrap">点击核验 ↗</span>
+                          <span class="text-[var(--accent-text)] whitespace-nowrap font-medium">点击核验 ↗</span>
                         </figcaption>
                       </figure>
                     ))}
@@ -422,10 +408,7 @@ const d = project.data;
       d.reports && d.reports.length > 0 && (
         <section class="my-12 space-y-4">
           <div class="border-b border-[var(--border)] pb-3">
-            <p class="font-mono-tabular text-xs tracking-[0.16em] uppercase text-[var(--accent)]">
-              ENGINEERING REPORTS & BENCHMARKS
-            </p>
-            <h2 class="font-editorial text-2xl sm:text-3xl font-medium mt-1">
+            <h2 class="text-2xl sm:text-3xl font-bold">
               工程设计报告与实测技术复盘（点击展开深读）
             </h2>
           </div>
@@ -436,10 +419,10 @@ const d = project.data;
                 <summary>
                   <div class="space-y-1 text-left">
                     <div class="flex flex-wrap items-center gap-2">
-                      {report.tag && <span class="tag-pill text-[11px]">{report.tag}</span>}
-                      <span class="text-sm sm:text-base font-medium text-[var(--ink)]">{report.title}</span>
+                      {report.tag && <span class="tag-pill text-xs">{report.tag}</span>}
+                      <span class="text-sm sm:text-base font-semibold text-[var(--ink)]">{report.title}</span>
                     </div>
-                    <p class="text-xs text-[var(--muted)] font-normal">{report.summary}</p>
+                    <p class="text-[13px] text-[var(--muted)] font-normal">{report.summary}</p>
                   </div>
                   <span class="editorial-disclosure-chevron" aria-hidden="true">+</span>
                 </summary>
@@ -447,9 +430,9 @@ const d = project.data;
                   {report.sections.map((sec) => (
                     <div class="space-y-2">
                       <h3 class="text-sm sm:text-base font-semibold text-[var(--ink)]">{sec.heading}</h3>
-                      {sec.body && <p class="text-xs sm:text-sm text-[var(--ink-soft)] leading-relaxed">{sec.body}</p>}
+                      {sec.body && <p class="text-[13.5px] sm:text-sm text-[var(--ink-soft)] leading-relaxed">{sec.body}</p>}
                       {sec.bullets && sec.bullets.length > 0 && (
-                        <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-[var(--ink-soft)] leading-relaxed">
+                        <ul class="list-disc pl-5 space-y-1.5 text-[13.5px] sm:text-sm text-[var(--ink-soft)] leading-relaxed">
                           {sec.bullets.map((b) => (
                             <li>{b}</li>
                           ))}
@@ -476,10 +459,7 @@ const d = project.data;
         <section id="reflection" class="reflection-panel my-10 space-y-5 scroll-mt-24">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-[var(--border)]">
             <div>
-              <p class="font-mono-tabular text-[11px] tracking-[0.16em] uppercase text-[var(--accent)]">
-                POST-MORTEM & REFLECTION
-              </p>
-              <h2 class="font-editorial text-xl sm:text-2xl font-medium mt-1">
+              <h2 class="text-xl sm:text-2xl font-bold">
                 {d.reflection.title}
               </h2>
             </div>
@@ -498,11 +478,11 @@ const d = project.data;
           <ol class="space-y-4">
             {d.reflection.points.map((point, i) => (
               <li class="flex items-start gap-3">
-                <span class="font-mono-tabular text-xs font-semibold text-[var(--accent)] pt-0.5 flex-shrink-0">
+                <span class="font-mono-tabular text-xs font-semibold text-[var(--accent-text)] pt-0.5 flex-shrink-0">
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 <div class="space-y-1">
-                  <h3 class="text-sm sm:text-base font-medium text-[var(--ink)] leading-snug">
+                  <h3 class="text-sm sm:text-base font-semibold text-[var(--ink)] leading-snug">
                     {point.heading}
                   </h3>
                   <p class="text-xs sm:text-sm text-[var(--ink-soft)] leading-relaxed">
@@ -515,8 +495,8 @@ const d = project.data;
 
           {d.reflection.nextAction && (
             <div class="pt-4 border-t border-[var(--border)] space-y-1.5">
-              <div class="font-mono-tabular text-[11px] tracking-[0.12em] uppercase text-[var(--accent)] font-semibold">
-                NEXT ITERATION · 带入下一战
+              <div class="font-mono-tabular text-xs text-[var(--accent-text)] font-semibold">
+                下一步 · 带入下一战
               </div>
               <p class="text-xs sm:text-sm text-[var(--ink-soft)] leading-relaxed">
                 {d.reflection.nextAction}

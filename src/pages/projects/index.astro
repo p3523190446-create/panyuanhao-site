@@ -18,7 +18,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
         <span>/</span>
         <span class="text-[var(--ink)]">全部项目</span>
       </nav>
-      <h1 class="font-editorial text-3xl sm:text-5xl font-medium tracking-tight">
+      <h1 class="text-3xl sm:text-5xl font-bold tracking-[0.01em]">
         全部项目档案（共 {projects.length} 项）
       </h1>
       <p class="text-sm sm:text-base text-[var(--muted)] mt-3 max-w-2xl leading-relaxed">

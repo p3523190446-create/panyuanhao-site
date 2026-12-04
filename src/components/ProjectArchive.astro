@@ -14,32 +14,42 @@ const counts = Object.fromEntries(
 );
 ---
 
-<section class="py-16" data-archive-root>
+<section class="py-14 sm:py-16" data-archive-root>
   {
     showHeading && (
-      <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
         <div>
-          <p class="font-mono-tabular text-xs tracking-[0.18em] uppercase text-[var(--accent)] mb-2">
-            02 / COMPLETE LEDGER · {projects.length} PROJECTS
-          </p>
-          <h2 class="text-3xl sm:text-4xl font-medium tracking-tight">全部做过的项目总目</h2>
-          <p class="text-sm text-[var(--muted)] mt-2 max-w-2xl">
-            按序号整理大一以来的全部 {projects.length} 项软硬件、边缘 AI、产品与开源实践；点击任意一行可展开摘要、核心指标与验证边界，或直接进入完整工程档案。
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-[0.01em]">全部 {projects.length} 项项目总目</h2>
+          <p class="text-sm text-[var(--muted)] mt-1.5 max-w-2xl">
+            按序号整理大一以来的全部软硬件、边缘 AI、产品与开源实践；支持分类筛选、按 <kbd class="px-1.5 py-0.5 text-xs rounded border border-[var(--border-strong)] bg-[var(--surface-card)] font-mono-tabular">/</kbd> 快捷检索，点击任意行展开摘要与验证边界。
           </p>
         </div>
-        <div class="font-mono-tabular text-xs text-[var(--muted)]" data-archive-count aria-live="polite">
-          {projects.length} / {projects.length} 项
+        <div class="flex items-center gap-3 flex-wrap">
+          <div
+            class="font-mono-tabular text-[13px] font-semibold text-[var(--accent-text)]"
+            data-archive-count
+            aria-live="polite"
+          >
+            全部 {projects.length} / {projects.length} 项
+          </div>
+          <button
+            type="button"
+            class="hidden px-2.5 py-1 rounded border border-[var(--border-strong)] bg-[var(--surface-card)] text-xs font-medium text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
+            data-archive-clear
+          >
+            清除筛选
+          </button>
         </div>
       </div>
     )
   }
 
-  <!-- 分类与极简下划线搜索栏 -->
-  <div class="reveal flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[var(--border)]">
+  <!-- 分类与工业边框搜索栏 -->
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-5">
     <div class="flex flex-wrap gap-2" role="group" aria-label="按项目类别筛选">
       <button
         type="button"
-        class="filter-pill px-3.5 py-1.5 rounded-full text-xs border transition-colors cursor-pointer bg-[var(--ink)] text-[var(--bg)] border-transparent font-medium"
+        class="filter-pill min-h-[38px] px-3.5 py-2 rounded text-[13px] border transition-colors cursor-pointer bg-[var(--ink)] text-[var(--bg)] border-[var(--ink)] font-semibold whitespace-nowrap"
         data-filter-cat="all"
         aria-pressed="true"
       >
@@ -49,7 +59,7 @@ const counts = Object.fromEntries(
         PROJECT_CATEGORIES.map((cat) => (
           <button
             type="button"
-            class="filter-pill px-3.5 py-1.5 rounded-full text-xs border border-[var(--border)] bg-transparent text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+            class="filter-pill min-h-[38px] px-3.5 py-2 rounded text-[13px] border border-[var(--border-strong)] bg-[var(--surface-card)] text-[var(--ink-soft)] hover:text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer whitespace-nowrap"
             data-filter-cat={cat}
             aria-pressed="false"
           >
@@ -60,19 +70,41 @@ const counts = Object.fromEntries(
     </div>
 
     <div class="relative w-full lg:w-72 flex-shrink-0">
-      <label class="sr-only" for="archive-search-input">搜索项目名称或技术栈</label>
+      <label class="sr-only" for="archive-search-input">搜索项目名称、赛事或技术栈</label>
       <input
         id="archive-search-input"
         type="search"
+        aria-label="搜索项目名称、赛事或技术栈"
         data-archive-search
         placeholder="按 / 搜索项目、赛事或技术栈…"
-        class="w-full px-1 py-2 text-sm bg-transparent text-[var(--ink)] placeholder:text-[var(--muted)] border-0 border-b border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none transition-colors"
+        class="w-full min-h-[38px] px-3 py-2 text-[13.5px] rounded bg-[var(--surface-card)] text-[var(--ink)] placeholder:text-[var(--muted)] border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none transition-colors"
       />
     </div>
   </div>
 
-  <!-- 13 项水平细线项目台账（支持流畅手风琴展开预览 + 详情跳转） -->
-  <div class="divide-y divide-[var(--border)] border-b border-[var(--border)]" data-archive-list>
+  {
+    !showHeading && (
+      <div class="flex items-center justify-between gap-3 pb-3 text-[13px]">
+        <div
+          class="font-mono-tabular font-semibold text-[var(--accent-text)]"
+          data-archive-count
+          aria-live="polite"
+        >
+          全部 {projects.length} / {projects.length} 项
+        </div>
+        <button
+          type="button"
+          class="hidden px-2.5 py-1 rounded border border-[var(--border-strong)] bg-[var(--surface-card)] text-xs font-medium text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
+          data-archive-clear
+        >
+          清除筛选
+        </button>
+      </div>
+    )
+  }
+
+  <!-- 13 项工业清单表（支持平滑手风琴展开预览 + 详情跳转） -->
+  <div class="ledger-table divide-y divide-[var(--border)]" data-archive-list>
     {
       projects.map((project) => {
         const d = project.data;
@@ -99,49 +131,49 @@ const counts = Object.fromEntries(
             data-category={d.category}
             data-search={searchIndex}
           >
-            <div class="py-5 flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-6">
+            <div class="px-4 py-3.5 sm:px-5 flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-5 hover:bg-[var(--surface-hover)] transition-colors">
               <button
                 type="button"
-                class="flex-1 text-left flex items-start gap-4 sm:gap-5 cursor-pointer group/btn"
+                class="flex-1 text-left flex items-start gap-3.5 sm:gap-4 cursor-pointer group/btn"
                 data-ledger-toggle
                 aria-expanded="false"
               >
-                <span class="font-mono-tabular text-xs text-[var(--accent)] pt-1.5 flex-shrink-0 w-7">
-                  {String(d.order).padStart(2, '0')}
+                <span class="font-mono-tabular text-[13px] font-bold text-[var(--accent-text)] pt-0.5 flex-shrink-0 w-8">
+                  #{String(d.order).padStart(2, '0')}
                 </span>
-                <div class="space-y-1 flex-1 min-w-0">
-                  <div class="flex flex-wrap items-center gap-2.5">
-                    <h3 class="text-lg sm:text-xl font-medium tracking-tight group-hover/btn:text-[var(--accent)] transition-colors">
+                <div class="space-y-0.5 flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-sm sm:text-base font-bold tracking-[0.01em] group-hover/btn:text-[var(--accent-text)] transition-colors">
                       {d.title}
                     </h3>
-                    {d.award && <span class="award-pill">★ {d.award}</span>}
+                    {d.award && <span class="award-pill text-xs">★ {d.award}</span>}
                   </div>
-                  <p class="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">{d.subtitle}</p>
+                  <p class="text-[13px] text-[var(--muted)] leading-relaxed">{d.subtitle}</p>
                 </div>
               </button>
 
-              <div class="flex items-center justify-between md:justify-end gap-4 sm:gap-6 pl-11 md:pl-0 flex-shrink-0 text-xs">
-                <div class="flex flex-wrap items-center gap-2.5 text-[var(--muted)]">
-                  <span class="tag-pill">{d.category}</span>
+              <div class="flex items-center justify-between md:justify-end gap-3 sm:gap-4 pl-11 md:pl-0 flex-shrink-0 text-[13px]">
+                <div class="flex flex-wrap items-center gap-2 text-[var(--muted)]">
+                  <span class="tag-pill text-xs">{d.category}</span>
                   <span class="hidden lg:inline">{d.status}</span>
-                  <span class="font-mono-tabular">{d.period}</span>
+                  <span class="font-mono-tabular text-xs">{d.period}</span>
                 </div>
 
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2.5">
                   <a
                     href={`/projects/${project.id}/`}
-                    class="editorial-link text-xs whitespace-nowrap"
+                    class="editorial-link text-[13px] py-1.5 px-1 whitespace-nowrap"
                   >
                     详情 ↗
                   </a>
                   <button
                     type="button"
-                    class="w-7 h-7 rounded-full border border-[var(--border)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                    class="w-9 h-9 rounded border border-[var(--border-strong)] bg-[var(--surface)] flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
                     data-ledger-toggle
                     aria-expanded="false"
                     aria-label={`展开或收起 ${d.title} 简介`}
                   >
-                    <span class="ledger-chevron text-sm leading-none">+</span>
+                    <span class="ledger-chevron text-base leading-none">+</span>
                   </button>
                 </div>
               </div>
@@ -150,10 +182,11 @@ const counts = Object.fromEntries(
             <!-- 展开态抽屉：真实缩略图（若有）、职责、模块摘要、验证边界与外链 -->
             <div class="ledger-drawer">
               <div class="ledger-drawer-inner">
-                <div class="pb-6 pl-11 pr-2 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="px-4 pb-5 pt-4 sm:pl-16 sm:pr-5 border-t border-dashed border-[var(--border)] bg-[var(--surface)] grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                   {d.coverImage && (
                     <a
                       href={`/projects/${project.id}/`}
+                      aria-label={`查看 ${d.title} 完整档案`}
                       class="lg:col-span-4 media-stage block aspect-[16/10]"
                     >
                       <img
@@ -165,10 +198,10 @@ const counts = Object.fromEntries(
                     </a>
                   )}
 
-                  <div class:list={[d.coverImage ? 'lg:col-span-8' : 'lg:col-span-12', 'space-y-3.5']}>
+                  <div class:list={[d.coverImage ? 'lg:col-span-8' : 'lg:col-span-12', 'space-y-3']}>
                     <p class="text-sm text-[var(--ink-soft)] leading-relaxed">{d.summary}</p>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-[var(--muted)]">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[13px] text-[var(--muted)]">
                       <div>
                         所属场景：<strong class="text-[var(--ink)] font-medium">{d.context}</strong>
                       </div>
@@ -182,7 +215,7 @@ const counts = Object.fromEntries(
                         (d.reports && d.reports.length > 0) ||
                         (d.officialDocs && d.officialDocs.length > 0) ||
                         Boolean(d.reflection)) && (
-                        <div class="flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink-soft)]">
+                        <div class="flex flex-wrap items-center gap-1.5 text-xs">
                           {d.modules && d.modules.length > 0 && (
                             <span class="tag-pill">含 {d.modules.length} 个模块组成与协作说明</span>
                           )}
@@ -197,20 +230,20 @@ const counts = Object.fromEntries(
                       )
                     }
 
-                    <div class="verify-note text-xs leading-relaxed">
+                    <div class="verify-note text-[13px] leading-relaxed">
                       <span class="verify-label mr-2">验证边界</span>
-                      <span class="text-[var(--muted)]">{d.verification}</span>
+                      <span class="text-[var(--ink-soft)]">{d.verification}</span>
                     </div>
 
                     <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
                       <div class="flex flex-wrap gap-1.5">
                         {d.stack.map((tech) => (
-                          <span class="tag-pill text-[11px]">{tech}</span>
+                          <span class="tag-pill text-xs">{tech}</span>
                         ))}
                       </div>
 
-                      <div class="flex flex-wrap items-center gap-4 text-xs">
-                        <a href={`/projects/${project.id}/`} class="editorial-link">
+                      <div class="flex flex-wrap items-center gap-4 text-[13px]">
+                        <a href={`/projects/${project.id}/`} class="editorial-link py-1">
                           进入完整详情 →
                         </a>
                         {d.demoUrl && (
@@ -218,7 +251,7 @@ const counts = Object.fromEntries(
                             href={d.demoUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
+                            class="text-[var(--ink-soft)] hover:text-[var(--ink)] py-1 transition-colors"
                           >
                             在线演示 ↗
                           </a>
@@ -228,7 +261,7 @@ const counts = Object.fromEntries(
                             href={d.repoUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
+                            class="text-[var(--ink-soft)] hover:text-[var(--ink)] py-1 transition-colors"
                           >
                             GitHub 源码 ↗
                           </a>
@@ -246,10 +279,12 @@ const counts = Object.fromEntries(
   </div>
 
   <!-- 空状态 -->
-  <div class="hidden py-12 text-center border-b border-[var(--border)]" data-archive-empty>
-    <p class="text-sm text-[var(--muted)] mb-4">没有找到匹配的项目记录，可以换个关键词或重置筛选。</p>
-    <button type="button" class="btn-editorial-secondary text-xs cursor-pointer" data-archive-reset>
-      重置筛选条件
+  <div class="hidden py-12 text-center border border-t-0 border-[var(--border-strong)] rounded-b bg-[var(--surface-card)]" data-archive-empty>
+    <p class="text-sm text-[var(--muted)] mb-4" data-archive-empty-msg>
+      当前筛选与关键词组合下没有匹配的项目记录，可以清除筛选或换个关键词。
+    </p>
+    <button type="button" class="btn-editorial-secondary text-[13px] cursor-pointer" data-archive-reset>
+      重置全部筛选
     </button>
   </div>
 </section>
@@ -263,8 +298,11 @@ const counts = Object.fromEntries(
       const pills = root.querySelectorAll<HTMLButtonElement>('[data-filter-cat]');
       const input = root.querySelector<HTMLInputElement>('[data-archive-search]');
       const items = root.querySelectorAll<HTMLElement>('[data-project-card]');
+      const listEl = root.querySelector<HTMLElement>('[data-archive-list]');
       const countEl = root.querySelector<HTMLElement>('[data-archive-count]');
+      const clearBtn = root.querySelector<HTMLButtonElement>('[data-archive-clear]');
       const emptyEl = root.querySelector<HTMLElement>('[data-archive-empty]');
+      const emptyMsg = root.querySelector<HTMLElement>('[data-archive-empty-msg]');
       const resetBtn = root.querySelector<HTMLButtonElement>('[data-archive-reset]');
 
       let activeCategory = 'all';
@@ -285,11 +323,28 @@ const counts = Object.fromEntries(
           if (show) visible += 1;
         });
 
+        const hasFilter = activeCategory !== 'all' || Boolean(q);
         if (countEl) {
-          countEl.textContent = `${visible} / ${items.length} 项`;
+          if (!hasFilter) {
+            countEl.textContent = `全部 ${items.length} / ${items.length} 项`;
+          } else {
+            const parts = [];
+            if (activeCategory !== 'all') parts.push(activeCategory);
+            if (q) parts.push(`“${query.trim()}”`);
+            countEl.textContent = `已筛选：${parts.join(' + ')} · ${visible} / ${items.length} 项`;
+          }
+        }
+        if (clearBtn) {
+          clearBtn.classList.toggle('hidden', !hasFilter);
         }
         if (emptyEl) {
           emptyEl.classList.toggle('hidden', visible > 0);
+        }
+        if (emptyMsg && visible === 0) {
+          const scope = activeCategory === 'all' ? '全部项目' : `「${activeCategory}」分类`;
+          emptyMsg.textContent = q
+            ? `在 ${scope} 中未找到包含“${query.trim()}”的项目，请尝试清空筛选或调整关键词。`
+            : `在 ${scope} 中暂无匹配项目。`;
         }
 
         pills.forEach((btn) => {
@@ -297,12 +352,19 @@ const counts = Object.fromEntries(
           btn.setAttribute('aria-pressed', String(isActive));
           btn.classList.toggle('bg-[var(--ink)]', isActive);
           btn.classList.toggle('text-[var(--bg)]', isActive);
-          btn.classList.toggle('border-transparent', isActive);
-          btn.classList.toggle('font-medium', isActive);
-          btn.classList.toggle('bg-transparent', !isActive);
-          btn.classList.toggle('text-[var(--muted)]', !isActive);
-          btn.classList.toggle('border-[var(--border)]', !isActive);
+          btn.classList.toggle('border-[var(--ink)]', isActive);
+          btn.classList.toggle('font-semibold', isActive);
+          btn.classList.toggle('bg-[var(--surface-card)]', !isActive);
+          btn.classList.toggle('text-[var(--ink-soft)]', !isActive);
+          btn.classList.toggle('border-[var(--border-strong)]', !isActive);
         });
+      }
+
+      function resetAll() {
+        activeCategory = 'all';
+        query = '';
+        if (input) input.value = '';
+        applyFilter();
       }
 
       pills.forEach((btn) => {
@@ -317,12 +379,17 @@ const counts = Object.fromEntries(
         applyFilter();
       });
 
-      resetBtn?.addEventListener('click', () => {
-        activeCategory = 'all';
-        query = '';
-        if (input) input.value = '';
-        applyFilter();
+      input?.addEventListener('keydown', (event) => {
+        if (event.isComposing || event.key === 'Process') return;
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          applyFilter();
+          listEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
       });
+
+      clearBtn?.addEventListener('click', resetAll);
+      resetBtn?.addEventListener('click', resetAll);
 
       items.forEach((item) => {
         const toggles = item.querySelectorAll<HTMLButtonElement>('[data-ledger-toggle]');
@@ -339,6 +406,7 @@ const counts = Object.fromEntries(
     if (!(window as any).__zhixingSlashBound) {
       (window as any).__zhixingSlashBound = true;
       document.addEventListener('keydown', (event) => {
+        if (event.isComposing || event.key === 'Process') return;
         if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
         const tag = (document.activeElement?.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'textarea' || (document.activeElement as HTMLElement)?.isContentEditable) {

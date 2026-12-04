@@ -2,20 +2,20 @@
 import { AUTHOR } from '../../consts';
 ---
 
-<footer class="border-t border-[var(--border)] mt-20 py-10">
-  <div class="zhixing-container flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[var(--muted)]">
+<footer class="border-t border-[var(--border)] mt-16 py-10">
+  <div class="zhixing-container flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[13px] text-[var(--muted)]">
     <div class="space-y-1">
-      <div class="font-editorial text-base text-[var(--ink)]">
+      <div class="font-bold text-base text-[var(--ink)]">
         {AUTHOR.brand} · {AUTHOR.name}
       </div>
-      <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
         <span>独立静态工程构建</span>
         <span aria-hidden="true">·</span>
         <a
           href={AUTHOR.icpUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="hover:text-[var(--ink)] transition-colors"
+          class="hover:text-[var(--ink)] py-1 transition-colors"
         >
           {AUTHOR.icpNumber}
         </a>
@@ -24,19 +24,25 @@ import { AUTHOR } from '../../consts';
 
     <div class="flex flex-wrap items-center gap-5">
       <a
+        href={`mailto:${AUTHOR.email}`}
+        class="hover:text-[var(--ink)] py-1.5 transition-colors"
+      >
+        邮箱联系
+      </a>
+      <a
         href={AUTHOR.githubUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="hover:text-[var(--ink)] transition-colors"
+        class="hover:text-[var(--ink)] py-1.5 transition-colors"
       >
         GitHub ({AUTHOR.githubHandle}) ↗
       </a>
-      <a href="/projects/" class="hover:text-[var(--ink)] transition-colors">全部项目</a>
-      <a href="/about/" class="hover:text-[var(--ink)] transition-colors">关于</a>
+      <a href="/projects/" class="hover:text-[var(--ink)] py-1.5 transition-colors">全部项目</a>
+      <a href="/about/" class="hover:text-[var(--ink)] py-1.5 transition-colors">关于</a>
       <button
         type="button"
         data-back-to-top
-        class="hover:text-[var(--ink)] transition-colors cursor-pointer"
+        class="hover:text-[var(--ink)] py-1.5 transition-colors cursor-pointer"
       >
         回到顶部 ↑
       </button>

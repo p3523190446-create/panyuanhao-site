@@ -11,6 +11,9 @@ export const AUTHOR = {
   direction: '智能硬件全栈与前线交付（FDE）方向',
   githubUrl: 'https://github.com/p3523190446-create',
   githubHandle: 'p3523190446-create',
+  phone: '13925975818',
+  email: 'p3523190446@gmail.com',
+  wechat: 'p3523190446',
   emailNote: '',
   icpNumber: '粤ICP备2026151603号-2',
   icpUrl: 'https://beian.miit.gov.cn/'

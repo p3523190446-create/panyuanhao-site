@@ -12,24 +12,26 @@ const navItems = [
 
 <header class="site-header">
   <div class="zhixing-container">
-    <div class="h-14 sm:h-16 flex items-center justify-between gap-4">
-      <a href="/" class="flex items-center gap-2.5 group">
-        <span class="site-seal" aria-hidden="true">知</span>
-        <span class="font-editorial text-lg tracking-tight text-[var(--ink)]">{AUTHOR.brand}</span>
-        <span class="hidden sm:inline text-xs text-[var(--muted)] pl-1 border-l border-[var(--border)]">
-          {AUTHOR.name}
+    <div class="h-14 sm:h-15 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2.5 group min-w-0">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="font-bold text-base sm:text-lg tracking-tight text-[var(--ink)] whitespace-nowrap">
+          {AUTHOR.brand}
+        </span>
+        <span class="hidden sm:inline font-mono-tabular text-xs text-[var(--muted)] pl-2 border-l border-[var(--border)] whitespace-nowrap">
+          // {AUTHOR.name}
         </span>
       </a>
 
-      <div class="flex items-center gap-6">
-        <nav aria-label="主导航" class="hidden sm:flex items-center gap-6 text-[13.5px]">
+      <div class="flex items-center gap-3 sm:gap-5">
+        <nav aria-label="主导航" class="hidden md:flex items-center gap-4 text-[13.5px]">
           {
             navItems.map((item) => (
               <a
                 href={item.href}
                 class:list={[
-                  'whitespace-nowrap py-1 transition-colors',
-                  item.match ? 'text-[var(--ink)] font-medium' : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                  'whitespace-nowrap py-2 px-1 transition-colors',
+                  item.match ? 'text-[var(--ink)] font-semibold' : 'text-[var(--muted)] hover:text-[var(--ink)]'
                 ]}
               >
                 {item.label}
@@ -40,13 +42,23 @@ const navItems = [
 
         <button
           type="button"
+          class="cmd-jump hidden sm:inline-flex"
+          data-header-search
+          aria-label="跳转到项目搜索"
+        >
+          <span>搜索项目</span>
+          <kbd>/</kbd>
+        </button>
+
+        <button
+          type="button"
           class="theme-toggle-btn"
           data-theme-toggle
-          aria-label="切换浅色或深色界面"
+          aria-label="切换工业浅色或暗夜终端界面"
           aria-pressed="false"
         >
           <span data-theme-icon aria-hidden="true">☾</span>
-          <span data-theme-label>墨夜</span>
+          <span data-theme-label>暗夜终端</span>
         </button>
       </div>
     </div>
@@ -54,15 +66,15 @@ const navItems = [
     <!-- 窄屏导航栏 -->
     <nav
       aria-label="移动端主导航"
-      class="sm:hidden flex items-center justify-between gap-3 py-2 border-t border-[var(--border)] text-[13px]"
+      class="md:hidden flex items-center justify-between gap-2 py-1 border-t border-[var(--border)] text-[13.5px]"
     >
       {
         navItems.map((item) => (
           <a
             href={item.href}
             class:list={[
-              'whitespace-nowrap py-1',
-              item.match ? 'text-[var(--ink)] font-medium' : 'text-[var(--muted)]'
+              'whitespace-nowrap inline-flex items-center min-h-[40px] px-1.5',
+              item.match ? 'text-[var(--ink)] font-semibold' : 'text-[var(--muted)]'
             ]}
           >
             {item.label}
@@ -82,11 +94,11 @@ const navItems = [
       const icon = btn.querySelector<HTMLElement>('[data-theme-icon]');
       const label = btn.querySelector<HTMLElement>('[data-theme-label]');
       if (icon) icon.textContent = isDark ? '☀' : '☾';
-      if (label) label.textContent = isDark ? '暖纸' : '墨夜';
+      if (label) label.textContent = isDark ? '工业浅色' : '暗夜终端';
     });
   }
 
-  function initHeaderThemeToggle() {
+  function initHeaderActions() {
     syncThemeButton();
     document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
       if (btn.dataset.bound === 'true') return;
@@ -100,8 +112,22 @@ const navItems = [
         syncThemeButton();
       });
     });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-header-search]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        const input = document.querySelector<HTMLInputElement>('[data-archive-search]');
+        if (input) {
+          input.focus();
+          input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          window.location.href = '/projects/#archive-search-input';
+        }
+      });
+    });
   }
 
-  initHeaderThemeToggle();
-  document.addEventListener('astro:page-load', initHeaderThemeToggle);
+  initHeaderActions();
+  document.addEventListener('astro:page-load', initHeaderActions);
 </script>
