@@ -35,11 +35,11 @@ const { title, description, image, imageAlt, ogType, noindex, jsonLd } = Astro.p
     <script>
       function setupIndustrialMotion() {
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const bar = document.querySelector<HTMLElement>('[data-reading-progress]');
         let ticking = false;
 
         const updateProgress = () => {
           ticking = false;
+          const bar = document.querySelector<HTMLElement>('[data-reading-progress]');
           if (!bar) return;
           const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
           const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));

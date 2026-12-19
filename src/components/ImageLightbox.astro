@@ -177,12 +177,12 @@
           const active = document.activeElement as HTMLElement | null;
 
           if (event.shiftKey) {
-            if (!active || !dialog.contains(active) || active === first) {
+            if (!active || !focusables.includes(active) || active === first) {
               event.preventDefault();
               last.focus();
             }
           } else {
-            if (!active || !dialog.contains(active) || active === last) {
+            if (!active || !focusables.includes(active) || active === last) {
               event.preventDefault();
               first.focus();
             }
