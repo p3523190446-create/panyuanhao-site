@@ -1,17 +1,54 @@
 <!-- 原生 Dialog 大图查看器（供首页荣誉公示、关于页、项目详情页共用） -->
-<dialog class="zhixing-lightbox" data-lightbox aria-label="图片放大预览">
-  <div class="flex items-center justify-between gap-4 px-4 py-3 border-b border-[var(--border)] text-xs">
-    <span class="text-[var(--muted)] truncate" data-lightbox-caption></span>
-    <button
-      type="button"
-      class="px-2.5 py-1 rounded border border-[var(--border-strong)] text-[var(--ink)] hover:bg-[var(--surface)] cursor-pointer flex-shrink-0"
-      data-lightbox-close
-    >
-      关闭 (Esc)
-    </button>
+<dialog
+  class="zhixing-lightbox"
+  data-lightbox
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="zhixing-lightbox-caption"
+>
+  <div class="lightbox-bar">
+    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+      <span
+        class="font-mono-tabular text-xs font-semibold text-[var(--accent-text)] flex-shrink-0 hidden"
+        data-lightbox-counter
+        aria-live="polite"
+      ></span>
+      <span
+        id="zhixing-lightbox-caption"
+        class="text-xs text-[var(--ink-soft)] truncate"
+        data-lightbox-caption
+        aria-live="polite"
+      ></span>
+    </div>
+    <div class="flex items-center gap-1.5 flex-shrink-0">
+      <button
+        type="button"
+        class="lightbox-btn hidden"
+        data-lightbox-prev
+        aria-label="上一张图片"
+      >
+        ← 上一张
+      </button>
+      <button
+        type="button"
+        class="lightbox-btn hidden"
+        data-lightbox-next
+        aria-label="下一张图片"
+      >
+        下一张 →
+      </button>
+      <button
+        type="button"
+        class="lightbox-btn"
+        data-lightbox-close
+        aria-label="关闭大图预览"
+      >
+        关闭 (Esc)
+      </button>
+    </div>
   </div>
   <div class="p-3 bg-[var(--bg)] flex items-center justify-center">
-    <img alt="" data-lightbox-img class="max-h-[78vh] w-auto object-contain rounded" />
+    <img alt="" data-lightbox-img decoding="async" class="max-h-[78vh] w-auto object-contain rounded" />
   </div>
 </dialog>
 
@@ -22,28 +59,165 @@
 
     const imgEl = dialog.querySelector<HTMLImageElement>('[data-lightbox-img]');
     const captionEl = dialog.querySelector<HTMLElement>('[data-lightbox-caption]');
+    const counterEl = dialog.querySelector<HTMLElement>('[data-lightbox-counter]');
+    const prevBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-prev]');
+    const nextBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-next]');
     const closeBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-close]');
+
+    type LightboxState = {
+      triggers: HTMLButtonElement[];
+      currentIndex: number;
+      lastTrigger: HTMLElement | null;
+    };
+
+    const state: LightboxState = ((dialog as any).__lbState ||= {
+      triggers: [],
+      currentIndex: 0,
+      lastTrigger: null
+    });
+
+    const getFocusableElements = (): HTMLElement[] => {
+      return Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'button:not([disabled]):not(.hidden):not([hidden]), a[href], [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null);
+    };
+
+    const renderSlide = (index: number) => {
+      const total = state.triggers.length;
+      if (total === 0) return;
+      const safeIndex = ((index % total) + total) % total;
+      state.currentIndex = safeIndex;
+
+      const item = state.triggers[safeIndex];
+      const src = item.dataset.src || '';
+      const caption = item.dataset.caption || '';
+
+      if (imgEl) {
+        imgEl.src = src;
+        imgEl.alt = caption;
+      }
+      if (captionEl) {
+        captionEl.textContent = caption;
+      }
+
+      const isMulti = total > 1;
+      if (counterEl) {
+        counterEl.textContent = isMulti ? `${safeIndex + 1} / ${total}` : '';
+        counterEl.classList.toggle('hidden', !isMulti);
+      }
+      if (prevBtn) {
+        prevBtn.hidden = !isMulti;
+        prevBtn.classList.toggle('hidden', !isMulti);
+      }
+      if (nextBtn) {
+        nextBtn.hidden = !isMulti;
+        nextBtn.classList.toggle('hidden', !isMulti);
+      }
+    };
+
+    const closeDialog = () => {
+      if (dialog.open) {
+        dialog.close();
+      }
+    };
 
     if (dialog.dataset.bound !== 'true') {
       dialog.dataset.bound = 'true';
-      closeBtn?.addEventListener('click', () => dialog.close());
+
+      closeBtn?.addEventListener('click', closeDialog);
+      prevBtn?.addEventListener('click', () => renderSlide(state.currentIndex - 1));
+      nextBtn?.addEventListener('click', () => renderSlide(state.currentIndex + 1));
+
       dialog.addEventListener('click', (event) => {
-        if (event.target === dialog) dialog.close();
+        if (event.target === dialog) closeDialog();
+      });
+
+      dialog.addEventListener('keydown', (event) => {
+        if (!dialog.open) return;
+
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          closeDialog();
+          return;
+        }
+
+        if (state.triggers.length > 1) {
+          if (event.key === 'ArrowRight') {
+            event.preventDefault();
+            renderSlide(state.currentIndex + 1);
+            return;
+          }
+          if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            renderSlide(state.currentIndex - 1);
+            return;
+          }
+          if (event.key === 'Home') {
+            event.preventDefault();
+            renderSlide(0);
+            return;
+          }
+          if (event.key === 'End') {
+            event.preventDefault();
+            renderSlide(state.triggers.length - 1);
+            return;
+          }
+        }
+
+        if (event.key === 'Tab') {
+          const focusables = getFocusableElements();
+          if (focusables.length === 0) {
+            event.preventDefault();
+            return;
+          }
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          const active = document.activeElement as HTMLElement | null;
+
+          if (event.shiftKey) {
+            if (!active || !dialog.contains(active) || active === first) {
+              event.preventDefault();
+              last.focus();
+            }
+          } else {
+            if (!active || !dialog.contains(active) || active === last) {
+              event.preventDefault();
+              first.focus();
+            }
+          }
+        }
+      });
+
+      dialog.addEventListener('close', () => {
+        const target = state.lastTrigger;
+        state.lastTrigger = null;
+        if (target && target.isConnected) {
+          target.focus();
+        }
       });
     }
 
-    document.querySelectorAll<HTMLButtonElement>('[data-lightbox-trigger]').forEach((trigger) => {
+    const triggers = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[data-lightbox-trigger]')
+    ).filter((el) => Boolean(el.dataset.src));
+
+    triggers.forEach((trigger) => {
       if (trigger.dataset.lightboxBound === 'true') return;
       trigger.dataset.lightboxBound = 'true';
       trigger.addEventListener('click', () => {
-        const src = trigger.dataset.src || '';
-        const caption = trigger.dataset.caption || '';
-        if (imgEl) {
-          imgEl.src = src;
-          imgEl.alt = caption;
+        const activeTriggers = Array.from(
+          document.querySelectorAll<HTMLButtonElement>('[data-lightbox-trigger]')
+        ).filter((el) => Boolean(el.dataset.src));
+        state.triggers = activeTriggers;
+        state.lastTrigger = trigger;
+        const idx = activeTriggers.indexOf(trigger);
+        renderSlide(idx >= 0 ? idx : 0);
+        if (!dialog.open) {
+          dialog.showModal();
         }
-        if (captionEl) captionEl.textContent = caption;
-        dialog.showModal();
+        closeBtn?.focus();
       });
     });
   }

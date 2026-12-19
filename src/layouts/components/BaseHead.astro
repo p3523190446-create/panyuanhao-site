@@ -1,38 +1,93 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/inter/700.css';
-import '@fontsource/jetbrains-mono/400.css';
-import '@fontsource/jetbrains-mono/500.css';
-import '@fontsource/jetbrains-mono/600.css';
-import '@fontsource/jetbrains-mono/700.css';
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/inter/latin-700.css';
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '@fontsource/jetbrains-mono/latin-600.css';
+import '@fontsource/jetbrains-mono/latin-700.css';
+import inter400Woff2 from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
+import inter700Woff2 from '@fontsource/inter/files/inter-latin-700-normal.woff2?url';
 import '../../styles/global.css';
+import { SITE_TITLE } from '../../consts';
+import { getImageDimensions } from '../../utils/imageDimensions';
 
-interface Props {
+export interface HeadProps {
   title: string;
   description: string;
+  image?: string;
+  imageAlt?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const { title, description } = Astro.props;
+type Props = HeadProps;
+
+const DEFAULT_OG_IMAGE = '/images/projects/tianshu-mac-console-home.jpg';
+
+const {
+  title,
+  description,
+  image,
+  imageAlt,
+  ogType = 'website',
+  noindex = false,
+  jsonLd
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
+const ogImagePath = image || DEFAULT_OG_IMAGE;
+const ogImageURL = new URL(ogImagePath, Astro.site).toString();
+const ogImageDims = getImageDimensions(ogImagePath);
+const resolvedImageAlt = imageAlt || title;
+const jsonLdEntries = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/png" href="/favicon.png" />
 <meta name="generator" content={Astro.generator} />
-<link rel="canonical" href={canonicalURL} />
+<meta name="theme-color" content="#f2f2f0" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0a0b0d" media="(prefers-color-scheme: dark)" />
+{noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonicalURL} />}
+
+<link rel="preload" as="font" type="font/woff2" href={inter400Woff2} crossorigin />
+<link rel="preload" as="font" type="font/woff2" href={inter700Woff2} crossorigin />
 
 <title>{title}</title>
 <meta name="title" content={title} />
 <meta name="description" content={description} />
 
-<meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:site_name" content={SITE_TITLE} />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:type" content={ogType} />
+<meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
+<meta property="og:image" content={ogImageURL} />
+<meta property="og:image:alt" content={resolvedImageAlt} />
+{ogImageDims && <meta property="og:image:width" content={String(ogImageDims.width)} />}
+{ogImageDims && <meta property="og:image:height" content={String(ogImageDims.height)} />}
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={canonicalURL} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageURL} />
+<meta name="twitter:image:alt" content={resolvedImageAlt} />
+
+{
+  jsonLdEntries.map((entry) => (
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify(entry).replace(/</g, '\\u003c')}
+    />
+  ))
+}
 
 <ClientRouter />
 

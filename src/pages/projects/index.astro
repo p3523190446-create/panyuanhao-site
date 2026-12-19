@@ -5,18 +5,43 @@ import ProjectArchive from '../../components/ProjectArchive.astro';
 import { SITE_TITLE } from '../../consts';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const pageTitle = `全部项目（${projects.length}） · ${SITE_TITLE}`;
+const pageDescription = `潘元昊整理归档的 ${projects.length} 项软硬件、边缘 AI、Web 产品、评测与开源工具档案。`;
+const siteOrigin = Astro.site?.toString() || 'https://panyuanhao.com/';
+
+const archiveJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: pageTitle,
+  description: pageDescription,
+  url: new URL('/projects/', siteOrigin).toString(),
+  inLanguage: 'zh-CN',
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: projects.length,
+    itemListElement: projects.map((p) => ({
+      '@type': 'ListItem',
+      position: p.data.order,
+      name: p.data.title,
+      url: new URL(`/projects/${p.id}/`, siteOrigin).toString()
+    }))
+  }
+};
 ---
 
 <BaseLayout
-  title={`全部项目（${projects.length}） · ${SITE_TITLE}`}
-  description={`潘元昊整理归档的 ${projects.length} 项软硬件、边缘 AI、Web 产品、评测与开源工具档案。`}
+  title={pageTitle}
+  description={pageDescription}
+  image={projects[0]?.data.coverImage}
+  imageAlt={projects[0]?.data.coverAlt || pageTitle}
+  jsonLd={archiveJsonLd}
 >
   <div class="hero-ambient pt-10 pb-8">
     <div class="zhixing-container">
       <nav aria-label="页面路径" class="text-xs text-[var(--muted)] mb-4 flex items-center gap-2">
         <a href="/" class="hover:text-[var(--ink)]">首页</a>
-        <span>/</span>
-        <span class="text-[var(--ink)]">全部项目</span>
+        <span aria-hidden="true">/</span>
+        <span class="text-[var(--ink)]" aria-current="page">全部项目</span>
       </nav>
       <h1 class="text-3xl sm:text-5xl font-bold tracking-[0.01em]">
         全部项目档案（共 {projects.length} 项）

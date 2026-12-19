@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { PROJECT_CATEGORIES } from '../content.config';
+import { getImageDimensions } from '../utils/imageDimensions';
 
 interface Props {
   projects: CollectionEntry<'projects'>[];
@@ -108,6 +109,8 @@ const counts = Object.fromEntries(
     {
       projects.map((project) => {
         const d = project.data;
+        const coverDims = getImageDimensions(d.coverImage);
+        const drawerId = `ledger-drawer-${project.id}`;
         const searchIndex = [
           d.title,
           d.subtitle,
@@ -137,6 +140,7 @@ const counts = Object.fromEntries(
                 class="flex-1 text-left flex items-start gap-3.5 sm:gap-4 cursor-pointer group/btn"
                 data-ledger-toggle
                 aria-expanded="false"
+                aria-controls={drawerId}
               >
                 <span class="font-mono-tabular text-[13px] font-bold text-[var(--accent-text)] pt-0.5 flex-shrink-0 w-8">
                   #{String(d.order).padStart(2, '0')}
@@ -171,16 +175,17 @@ const counts = Object.fromEntries(
                     class="w-9 h-9 rounded border border-[var(--border-strong)] bg-[var(--surface)] flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
                     data-ledger-toggle
                     aria-expanded="false"
+                    aria-controls={drawerId}
                     aria-label={`展开或收起 ${d.title} 简介`}
                   >
-                    <span class="ledger-chevron text-base leading-none">+</span>
+                    <span class="ledger-chevron text-base leading-none" aria-hidden="true">+</span>
                   </button>
                 </div>
               </div>
             </div>
 
             <!-- 展开态抽屉：真实缩略图（若有）、职责、模块摘要、验证边界与外链 -->
-            <div class="ledger-drawer">
+            <div id={drawerId} class="ledger-drawer" data-ledger-drawer inert>
               <div class="ledger-drawer-inner">
                 <div class="px-4 pb-5 pt-4 sm:pl-16 sm:pr-5 border-t border-dashed border-[var(--border)] bg-[var(--surface)] grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                   {d.coverImage && (
@@ -192,7 +197,10 @@ const counts = Object.fromEntries(
                       <img
                         src={d.coverImage}
                         alt={d.coverAlt || d.title}
+                        width={coverDims?.width}
+                        height={coverDims?.height}
                         loading="lazy"
+                        decoding="async"
                         class="w-full h-full object-cover"
                       />
                     </a>
@@ -374,7 +382,8 @@ const counts = Object.fromEntries(
         if (event.key === 'Enter') {
           event.preventDefault();
           applyFilter();
-          listEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          listEl?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
         }
       });
 
@@ -383,10 +392,12 @@ const counts = Object.fromEntries(
 
       items.forEach((item) => {
         const toggles = item.querySelectorAll<HTMLButtonElement>('[data-ledger-toggle]');
+        const drawer = item.querySelector<HTMLElement>('[data-ledger-drawer]');
         toggles.forEach((btn) => {
           btn.addEventListener('click', () => {
             const next = item.dataset.open !== 'true';
             item.dataset.open = String(next);
+            if (drawer) drawer.inert = !next;
             toggles.forEach((t) => t.setAttribute('aria-expanded', String(next)));
           });
         });
@@ -405,8 +416,9 @@ const counts = Object.fromEntries(
         const searchInput = document.querySelector<HTMLInputElement>('[data-archive-search]');
         if (searchInput) {
           event.preventDefault();
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           searchInput.focus();
-          searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          searchInput.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
         }
       });
     }
