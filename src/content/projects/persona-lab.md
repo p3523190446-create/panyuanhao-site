@@ -1,6 +1,6 @@
 ---
-title: '《PersonaLab & PitchGate》真实 VoC 多画像 UX 预压测与答辩体检平台'
-subtitle: '基于真实公开用户声音编译多维画像，驱动 Playwright 发现“静态 0 告警 ≠ 真可用”盲区并执行离线答辩红线体检'
+title: '《PersonaLab & PitchGate》网页与答辩材料上线前自动挑错工具'
+subtitle: '参考真实用户反馈模拟不同使用习惯，提前发现网页难用处与报告 / PPT 里的残留错漏'
 category: '评测与科研'
 featured: false
 order: 8
@@ -8,18 +8,18 @@ period: '2026.12'
 context: '跨项目通用评测与交付质量门禁工具'
 role: '独立全栈开发（Python CLI / Playwright 探针 / PitchGate 离线红线引擎 / 单文件 HTML 报告）'
 status: '跨平台 CLI 可用（17/17 单测）· 已实战压测多赛作品'
-summary: '把“上线前人工点测容易漏、AI 模拟又容易吹成真调研”的痛点做成配置驱动 CLI：强制三层诚实证据隔离（真实 VoC 原文、合成浏览器预压测、5 分钟真人校准表），内置 PitchGate 答辩 PPT/PDF/报告四道离线硬红线体检。'
-verification: '已通过 17/17 pytest 与 Playwright 集成单测（适配 macOS / Windows），并实战用于《青囊智巡》与《天枢智控》的界面及报告预压测。明确边界：Layer ② 多画像 AI 模拟仅用于上线前低成本盲区排雷与假设生成，绝不替代真实人类用户调研。'
+summary: '把“上线前人工点测容易漏、模拟测试又容易被夸大”的痛点做成配置驱动工具：区分三层输出（公开用户原文、浏览器模拟预压测、5 分钟真人抽检表），内置答辩 PPT / PDF / 报告四项离线检查。'
+verification: '已通过 17/17 pytest 与 Playwright 集成测试（适配 macOS / Windows），并用于《青囊智巡》与《天枢智控》的界面及报告预检。边界：模拟结果仅用于上线前低成本盲区排雷，不替代真实用户调研。'
 stack:
   - 'Python CLI (YAML 配置驱动)'
   - 'Playwright Chromium 探针'
-  - 'PitchGate 离线红线引擎'
-  - '三层诚实证据架构'
+  - 'PitchGate 离线检查引擎'
+  - '三层证据隔离结构'
   - '零外链单文件 HTML 报告'
 metrics:
   - value: '3 层隔离'
-    label: '真实 VoC / 模拟 / 真人校准'
-    note: '绝不把 AI 模拟包装成真实人类权威调研'
+    label: '原文 / 模拟 / 真人抽检'
+    note: '模拟预压测与真实用户调研分开标注'
   - value: '4 道红线'
     label: 'PitchGate 离线答辩体检'
     note: '残留词、字号密度、防串台与口播时长校准'
@@ -34,7 +34,7 @@ roleSpotlight:
   teamSize: '个人通用工程底座（跨 macOS / Windows）'
   summary: '源自多场竞赛反复踩过的“静态检查全绿但评委第一眼觉得难用/串词/超时”教训，独立把多画像 UX 预压测与答辩文档红线审计沉淀为仅需 1 份 YAML 即可复用的标准化 CLI。'
   myContributions:
-    - '设计并实现三层诚实证据架构：强制 HTTP 200 逐字原文核验（Layer ①）、真实 Playwright DOM/CSS 探针跑测（Layer ②）与自动计算预测命中率的 5 分钟真人校准打分表（Layer ③）。'
+    - '设计并实现三层证据隔离结构：HTTP 200 逐字原文核验（Layer ①）、真实 Playwright DOM/CSS 探针跑测（Layer ②）与自动计算预测命中率的 5 分钟真人抽检表（Layer ③）。'
     - '内置全局 LLM 调用次数硬熔断与密钥只读脱敏机制，严防测试报告或日志泄漏任何 API 凭据。'
     - '开发 PitchGate（audit-deck）子命令，支持 .pptx / .pdf / .md / .txt 四道离线硬闸门检查，已实际拦截过多个竞赛交付物的残留词与跨项目口径串台风险。'
 architectureFlow:
@@ -77,11 +77,11 @@ modules:
     category: 'Layer ③'
     busOrInterface: 'report_builder.py -> report.html / pitch_report.html'
     summary: '生成双击即开的零外链交互报告，并在报告中内置可勾选的 5 分钟真人校准清单。'
-    collaboration: '用极低人力成本抽检 AI 预判，自动核算模拟预判命中率，避免自嗨。'
+    collaboration: '用较低人力成本抽检模型预判，自动核算模拟预判命中率。'
 ---
 
 ## 为什么做《PersonaLab & PitchGate》
 
 在多个软硬件与产品竞赛里，最常见却最致命的翻车有两种：**一是“代码静态 0 告警，但真实用户点开就迷路”**；**二是“交稿前漏掉一句内部草稿话术、旧版本号或跨项目串台词”**。
 
-这套工具不试图用 AI 代替真人用户，而是把**“能提前用机器和真实浏览器排掉的低级雷”**自动化固化下来，再强制用三层标签把“真实来源 / 合成预压测 / 真人抽检”严格切开，让每次重要交付更稳、更诚实。
+这套工具不以模拟替代真人用户，而是把**“能提前用机器和真实浏览器排掉的低级问题”**自动化固化下来，再用三层标签把“公开原文 / 浏览器模拟 / 真人抽检”分开记录。

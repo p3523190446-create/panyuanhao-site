@@ -9,7 +9,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 
 <BaseLayout
   title={`全部项目（${projects.length}） · ${SITE_TITLE}`}
-  description={`潘元昊大一以来完成的 ${projects.length} 项软硬件、边缘 AI、Web 产品、评测与开源工具档案。`}
+  description={`潘元昊整理归档的 ${projects.length} 项软硬件、边缘 AI、Web 产品、评测与开源工具档案。`}
 >
   <div class="hero-ambient pt-10 pb-8">
     <div class="zhixing-container">
@@ -22,7 +22,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
         全部项目档案（共 {projects.length} 项）
       </h1>
       <p class="text-sm sm:text-base text-[var(--muted)] mt-3 max-w-2xl leading-relaxed">
-        完整汇总大一以来做过的公开软硬件工程、开源工具与竞赛实践；按类别或关键词即可筛选，点击任意一行可直接展开核查验证边界。
+        完整汇总大一以来及入学前做过的公开软硬件工程、开源工具与竞赛实践；按类别或关键词筛选，点开任意一项就能看它做到哪一步、还有哪些待完善。
       </p>
     </div>
   </div>

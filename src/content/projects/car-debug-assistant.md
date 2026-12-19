@@ -25,8 +25,8 @@ metrics:
     label: '异常前后逐帧回放'
     note: '对比巡线读数停更与恢复时间节点'
   - value: 'MIT 开源'
-    label: 'GitHub + Pages 演示'
-    note: '含 44 秒在线交互演示与 PDF 说明'
+    label: '源码公开 · 在线演示'
+    note: '可免费学习与修改，附 44 秒演示与 PDF 说明'
 roleSpotlight:
   badge: '独立开源作者 · 开放原子大赛个人交付'
   teamSize: '个人独立开发与文档维护'

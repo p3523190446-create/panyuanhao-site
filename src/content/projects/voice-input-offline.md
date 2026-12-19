@@ -18,7 +18,7 @@ stack:
 roleSpotlight:
   badge: '独立开发与 MIT 开源维护者'
   teamSize: '个人高频自用开源工具'
-  summary: '大一入学前就动手写出的个人效率底座：把 faster-whisper 包装成“按住说话、松开自动识别粘贴”的 Windows 桌面常驻工具，在后续编写大量项目文档与与 AI 语音协作中持续发挥实际生产力。'
+  summary: '大一入学前就动手写出的个人效率底座：把 faster-whisper 包装成“按住说话、松开自动识别粘贴”的 Windows 桌面常驻工具，在后续编写大量项目文档与 AI 语音协作中持续发挥实际生产力。'
   myContributions:
     - '独立实现全局热键监听、本地离线推理转写、自动粘贴上屏及图形化托盘设置窗口。'
     - '以 MIT 协议开源至 GitHub，全程零云端 API 依赖与零语音外泄。'

@@ -32,7 +32,7 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
             查看 {featuredProjects.length} 项精选系统
           </a>
           <a href="#projects" class="btn-editorial-secondary">
-            检索全部 {allProjects.length} 项总目
+            浏览全部 {allProjects.length} 个项目
           </a>
           <a href="#contact" class="editorial-link text-sm px-2 py-2">
             直接联系
@@ -51,7 +51,7 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
       <aside class="lg:col-span-5 spec-plate" aria-label="工程档案概览">
         <div class="spec-plate-head">
           <span class="font-semibold text-[var(--ink)]">工程档案概览 · 2026</span>
-          <span class="font-semibold text-[var(--verify-ink)]">● 实测建档中</span>
+          <span class="font-semibold text-[var(--verify-ink)]">● 持续更新中</span>
         </div>
         <dl class="m-0">
           <div class="spec-row">
@@ -59,7 +59,7 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
             <dd>广东技术师范大学 · 智能科学与技术（2026 级）</dd>
           </div>
           <div class="spec-row">
-            <dt>工程台账</dt>
+            <dt>项目总数</dt>
             <dd>
               <strong style="color: var(--accent-text);" class="font-bold font-mono-tabular">{allProjects.length} 项</strong>
               <span> 软硬件系统、边缘 AI 与开源工具</span>
@@ -85,11 +85,11 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
         <div>
           <h2 class="text-2xl sm:text-3xl font-bold tracking-[0.01em]">精选代表作</h2>
           <p class="text-sm text-[var(--muted)] mt-1.5 max-w-2xl">
-            每套系统独立建卡：实拍图、量化实测读数与荣誉仅绑定同一实体；点击任意卡片即可进入完整模块拆解与红章档案页。
+            每个项目独立建卡，配图、实测结果与官方公示（如有）一一对应，点开即可查看详细架构与实现过程。
           </p>
         </div>
         <a href="/projects/" class="editorial-link text-sm whitespace-nowrap py-1.5">
-          进入独立项目索引 →
+          按分类筛选全部 →
         </a>
       </div>
 
@@ -165,7 +165,7 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
 
                     <div class="flex items-center gap-4 flex-shrink-0">
                       <a href={`/projects/${project.id}/`} class="editorial-link text-[13px] py-1">
-                        完整档案 →
+                        查看详情 →
                       </a>
                       {d.repoUrl && (
                         <a
