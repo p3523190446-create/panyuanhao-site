@@ -19,6 +19,9 @@ export async function getStaticPaths() {
 const { project, prevProject, nextProject } = Astro.props;
 const { Content } = await render(project);
 const d = project.data;
+const showStandaloneCover =
+  Boolean(d.coverImage) &&
+  !(d.liveEmbed && d.gallery?.some((item) => item.src === d.coverImage));
 ---
 
 <BaseLayout title={`${d.title} · ${SITE_TITLE}`} description={d.summary}>
@@ -115,9 +118,43 @@ const d = project.data;
       )
     }
 
+    <!-- 2.5 公网实时交互内嵌（若有） -->
+    {
+      d.liveEmbed && (
+        <section id="live-embed" aria-label="在线可交互体验" class="my-8">
+          <div class="unit-card overflow-hidden">
+            <div class="unit-bar flex-wrap gap-2">
+              <span class="unit-code font-mono-tabular text-[13px]">
+                <span class="unit-code-dot" aria-hidden="true" />
+                <span>{d.liveEmbed.badge || '公网实时交互'} · {d.liveEmbed.title}</span>
+              </span>
+              <a
+                href={d.liveEmbed.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-semibold hover:opacity-90 transition-opacity"
+              >
+                {d.liveEmbed.openLabel || '新窗口全屏打开 ↗'}
+              </a>
+            </div>
+            <div class="px-4 py-2.5 text-xs text-[var(--ink-soft)] bg-[var(--surface)] border-b border-[var(--border)] leading-relaxed">
+              {d.liveEmbed.description}
+            </div>
+            <iframe
+              src={d.liveEmbed.url}
+              title={d.liveEmbed.title}
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              class="w-full h-[540px] sm:h-[680px] block border-0 bg-white"
+            />
+          </div>
+        </section>
+      )
+    }
+
     <!-- 3. 主视觉实图（支持点击打开原生 Lightbox 大图） -->
     {
-      d.coverImage && (
+      showStandaloneCover && (
         <figure class="my-8">
           <button
             type="button"

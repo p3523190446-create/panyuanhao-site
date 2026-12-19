@@ -140,6 +140,15 @@ const projects = defineCollection({
         nextAction: z.string().optional()
       })
       .optional(),
+    liveEmbed: z
+      .object({
+        title: z.string(),
+        description: z.string(),
+        url: z.string(),
+        openLabel: z.string().optional(),
+        badge: z.string().optional()
+      })
+      .optional(),
     demoUrl: z.string().url().optional(),
     repoUrl: z.string().url().optional()
   })
