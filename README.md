@@ -6,7 +6,7 @@
 
 - 工程骨架基于 MIT 开源 Astro 模板 [`devaradise/devolio`](https://github.com/devaradise/devolio)（保留原始 `LICENCE`）精简改造。
 - 本地打包开源字体：`@fontsource/newsreader`、`@fontsource/inter`、`@fontsource/jetbrains-mono`（纯离线可用，无外部字体 CDN 依赖）。
-- 交互与动效采用原生 Web 能力贯通全站：Astro `<ClientRouter />` 页面过渡、顶部阅读进度细线、滚动渐现节奏、全量 13 项项目手风琴台账（支持 `/` 快捷检索）以及详情页原生 `<dialog>` 看图放大器。
+- 交互与动效采用原生 Web 能力贯通全站：Astro `<ClientRouter />` 页面过渡、顶部阅读进度细线、滚动渐现节奏、全量 15 项项目手风琴台账（支持 `/` 快捷检索）以及详情页原生 `<dialog>` 看图放大器。
 
 ## 本地运行与构建
 
@@ -19,7 +19,7 @@ npm run preview  # 本地预览生产构建产物
 
 ## 后续维护：如何新增一个项目
 
-只需在 `src/content/projects/` 下新增一个 `.md` 文件（参照现有 13 篇 frontmatter 字段），重新运行 `npm run build` 即可自动生成台账条目与 `/projects/<文件名>/` 详情页。
+只需在 `src/content/projects/` 下新增一个 `.md` 文件（参照现有 15 篇 frontmatter 字段），重新运行 `npm run build` 即可自动生成台账条目与 `/projects/<文件名>/` 详情页。
 
 ## 后续部署到自有域名（阿里云 ESA Pages）
 

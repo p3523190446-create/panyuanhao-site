@@ -3,7 +3,7 @@ title: '《微察秋毫》AI 能力评测与小微专项测试'
 subtitle: '围绕多轮工具调用状态链与视觉理解偏差的系统化缺陷挖掘与复现'
 category: '评测与科研'
 featured: false
-order: 8
+order: 11
 period: '2026.11'
 context: '全国大学生软件测试大赛（微信小微专项赛）'
 role: '团队测试设计与 BadCase 证据提交'

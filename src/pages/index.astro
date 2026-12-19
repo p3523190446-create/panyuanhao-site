@@ -67,7 +67,7 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
           </div>
           <div class="spec-row">
             <dt>官方荣誉</dt>
-            <dd>鸿蒙智联特等奖（全场第一）· 挑战杯院赛一等奖</dd>
+            <dd>数智家电 &amp; 鸿蒙智联双特等奖（均全场第一）· 挑战杯院赛一等奖</dd>
           </div>
           <div class="spec-row">
             <dt>核心主线</dt>
@@ -78,7 +78,7 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
     </div>
   </section>
 
-  <!-- 2. 精选代表作：2×2 精密仪器规格卡矩阵（每张卡独立实体归属 + 鼠标微光反馈） -->
+  <!-- 2. 精选代表作：3×2 精密仪器规格卡矩阵（每张卡独立实体归属 + 鼠标微光反馈） -->
   <section id="featured" class="py-14 sm:py-16 border-b border-[var(--border)]">
     <div class="zhixing-container">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
@@ -198,7 +198,7 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
     </div>
   </section>
 
-  <!-- 3. 全部 13 个项目交互台账 -->
+  <!-- 3. 全部项目交互台账 -->
   <div id="projects" class="zhixing-container border-b border-[var(--border)]">
     <ProjectArchive projects={allProjects} />
   </div>
@@ -209,7 +209,7 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
       <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
         <h2 class="text-2xl sm:text-3xl font-bold tracking-[0.01em]">官方公示荣誉与真实轨迹</h2>
         <p class="text-sm text-[var(--muted)] leading-relaxed">
-          两项比赛均已附学院红章结果公示原件与排名页截图，明确写清赛事名次与本人在团队中的实际作用；其余在研项目如实标注当前节点。
+          {HONORS.length} 项比赛均已附学院红章结果公示原件与排名页截图，明确写清赛事名次与本人在团队中的实际作用；其余在研项目如实标注当前节点。
         </p>
 
         <div class="space-y-4 pt-1">

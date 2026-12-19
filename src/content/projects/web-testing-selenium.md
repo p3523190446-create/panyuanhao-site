@@ -3,7 +3,7 @@ title: 'Web 自动化测试实践（Python + Selenium）'
 subtitle: '基于历史省赛业务场景的独立自动化回归练习与异常定位复盘'
 category: '评测与科研'
 featured: false
-order: 9
+order: 12
 period: '2026.10 — 2026.11'
 context: '全国大学生软件测试大赛（Web 个人赛备赛练习）'
 role: '个人独立编码与用例执行'

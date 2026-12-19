@@ -34,6 +34,18 @@ export interface HonorItem {
 
 export const HONORS: HonorItem[] = [
   {
+    date: '2026.12.18',
+    title: '数智家电大赛 · 特等奖（全场第一）',
+    rank: '全场第 1 名 / 27 项报名、15 项线下路演（特等奖 6 项之首）',
+    role: '项目队长 · 核心全栈架构、双 MCU 重构、多模态联调与线下路演答辩',
+    projectSlug: 'tianshu-appliance',
+    projectTitle: '《天枢智控》全无线多模态智能家居交互与执行核验机器人',
+    note: '广东技术师范大学集成电路与信息工程学院 2026 年 12 月 18 日红章公示；与队员唐义雄、徐晟桉、伊尔夏提组队参赛，沈卫强老师指导，本人主导全无线硬件重构、本地多模态大模型核验闭环、跨端控制面与现场答辩。',
+    docPdf: '/docs/2026-smart-appliance-award-notice.pdf',
+    docPreview: '/images/awards/smart-appliance-notice-p2.jpg',
+    docPreviewCaption: '2026 年数智家电大赛结果公示（第 2 页：序号 1 潘元昊《天枢智控》特等奖）'
+  },
+  {
     date: '2026.11.20',
     title: '鸿蒙智联应用程序设计大赛 · 特等奖（全场第一）',
     rank: '全场第 1 名 / 30 项报名、24 项线下路演（特等奖 5 项之首）',
@@ -61,6 +73,30 @@ export const HONORS: HonorItem[] = [
 
 export const MILESTONES = [
   {
+    period: '2026.12',
+    title: '《天枢智控》获数智家电大赛特等奖（全场第一）',
+    status: '特等奖（全场第一）',
+    projectSlug: 'tianshu-appliance',
+    detail:
+      '12 月 18 日携全无线双 MCU 实车与 1:1 3D 数字孪生终端完成线下闭环路演，同日学院红章公示位列 27 支报名队伍第 1 名（特等奖 6 项之首）。'
+  },
+  {
+    period: '2026.12',
+    title: '《光盾感知》与《PersonaLab》边缘光学门控及多画像压测框架落成',
+    status: '框架与单测完备',
+    projectSlug: 'luxguard-3d',
+    detail:
+      '沉淀跨项目可复用的极端光照可靠性门控仿真基线（16/16 单测）与真实 VoC 多画像 UX 预压测 / PitchGate 答辩体检 CLI（17/17 单测）。'
+  },
+  {
+    period: '2026.11 — 2026.12',
+    title: '《青囊智巡 CareLens》完成华为云双路径部署、双端真机读屏与 ICT 初赛提交',
+    status: '华为 ICT 创新赛初赛已交',
+    projectSlug: 'carelens-ict',
+    detail:
+      '在华为云贵阳一跑通 50/50 评测与 SWR ARM64 容器双路径，完成 Android TalkBack 与 iPhone 13 旁白双端真机有声对照实测并正式提交初赛终包。'
+  },
+  {
     period: '2026.11',
     title: '《鸿语知境》获鸿蒙智联大赛特等奖（全场第一）',
     status: '特等奖（全场第一）',
@@ -76,19 +112,12 @@ export const MILESTONES = [
     detail: '完成防篡改契约数据包、平滑签名与移动端长图适配，已通过桌面与窄屏浏览器实测并发布演示页。'
   },
   {
-    period: '2026.11',
-    title: '《青囊智巡 CareLens》本地审计与防 SSRF 闭环',
-    status: '本地实测通过（未云部署）',
-    projectSlug: 'carelens-ict',
-    detail: '完成静态解析、渲染审计与回归测试（12→0）及安全拦截校验；当前冻结新模块，聚焦华为云端真机验证与真实用户落地反思。'
-  },
-  {
     period: '2026.10 — 2026.11',
     title: '《知行回路》全向智能车实车与控制 App 交付',
-    status: '新生杯三等奖（36/176）· 底座复用',
+    status: '新生杯三等奖（36/176）· 双特等奖底座',
     projectSlug: 'zhixing-loop',
     detail:
-      '单人主导完成 CH32V307 九大硬件模块集成与 1500+ 行源码交付；新生嵌入式赛 176 队排第 36 名并完成盲评复盘，同一底座零改固件支撑《鸿语知境》获特等奖第 1 名。'
+      '单人主导完成 CH32V307 九大硬件模块集成与 1500+ 行源码交付；新生嵌入式赛 176 队排第 36 名并完成盲评复盘，同一实车底座连续支撑《鸿语知境》（1/30）与《天枢智控》（1/27）两项特等奖全场第一。'
   },
   {
     period: '2026.10',

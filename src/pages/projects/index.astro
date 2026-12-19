@@ -9,7 +9,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 
 <BaseLayout
   title={`全部项目（${projects.length}） · ${SITE_TITLE}`}
-  description="潘元昊大一以来完成的 13 项软硬件、边缘 AI、Web 产品、测试实践与开源工具档案。"
+  description={`潘元昊大一以来完成的 ${projects.length} 项软硬件、边缘 AI、Web 产品、评测与开源工具档案。`}
 >
   <div class="hero-ambient pt-10 pb-8">
     <div class="zhixing-container">

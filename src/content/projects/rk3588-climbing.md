@@ -3,7 +3,7 @@ title: '基于 RK3588 的施工安全防护智能检测系统'
 subtitle: '聚焦边缘端算力部署与工地防护场景的省级科研立项申报实践'
 category: '评测与科研'
 featured: false
-order: 7
+order: 10
 period: '2026.11'
 context: '广东省“攀登计划”科技创新培育专项'
 role: '项目成员（负责“预期成果效益及转化路径”板块撰写）'

@@ -3,7 +3,7 @@ title: '《微匠智契 CraftPact AI》数字契约工作台'
 subtitle: '让小微维修师傅与普通顾客“先说清风险与报价，再签字动手”的防争议网页工具'
 category: 'Web 与产品'
 featured: true
-order: 4
+order: 6
 period: '2026.11'
 context: '2026 Qoder 高校创造力大赛（团队 ID: 1404772）'
 role: '独立全栈设计与 5 轮交互减法调优'

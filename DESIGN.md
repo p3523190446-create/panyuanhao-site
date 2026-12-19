@@ -37,13 +37,13 @@ spacing:
 
 ## 1. Subject, Audience & Primary Action
 
-- **Subject**: 知行空间 · 潘元昊个人工程档案与代表作展示站（13 项软硬件/边缘 AI/开源工具与 2 份学院红章公示）。
+- **Subject**: 知行空间 · 潘元昊个人工程档案与代表作展示站（15 项软硬件/边缘 AI/开源工具与 3 份学院红章公示）。
 - **Audience**: 竞赛评委、高校导师、工程强队队友与潜在合作/商业交付方。
-- **Primary Action**: 首屏 3 秒读清主线定位与实绩铭牌，直达 4 项精选系统规格卡或按分类检索全部 13 项工程台账。
+- **Primary Action**: 首屏 3 秒读清主线定位与实绩铭牌，直达 6 项精选系统规格卡或按分类检索全部 15 项工程台账。
 
 ## 2. Aesthetic Direction & Dual-Theme Contrast
 
-- **Base Skeleton (Specimen A)**: 32px 坐标网格头屏、右侧物理规格铭牌（`.spec-plate`）、2×2 精密规格卡（`.unit-card`）、2px–4px 方正小圆角与 1px 清晰边框。
+- **Base Skeleton (Specimen A)**: 32px 坐标网格头屏、右侧物理规格铭牌（`.spec-plate`）、3×2 精密规格卡（`.unit-card`）、2px–4px 方正小圆角与 1px 清晰边框。
 - **Light Mode (A)**: `#F2F2F0` 哑光冷灰底 + `#111110` 墨黑 + `#FF4D00` 信号橙（小字文本使用 `#C23900` 满足 WCAG AA）。
 - **Dark Mode (B)**: `#0A0B0D` 深空炭黑底 + `#111319` 暗面板 + `#38BDF8` 冷青终端强调 + 鼠标跟随微光（`[data-spot]`）。
 

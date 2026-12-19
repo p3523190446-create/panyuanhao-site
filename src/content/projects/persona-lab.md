@@ -1,0 +1,87 @@
+---
+title: '《PersonaLab & PitchGate》真实 VoC 多画像 UX 预压测与答辩体检平台'
+subtitle: '基于真实公开用户声音编译多维画像，驱动 Playwright 发现“静态 0 告警 ≠ 真可用”盲区并执行离线答辩红线体检'
+category: '评测与科研'
+featured: false
+order: 8
+period: '2026.12'
+context: '跨项目通用评测与交付质量门禁工具'
+role: '独立全栈开发（Python CLI / Playwright 探针 / PitchGate 离线红线引擎 / 单文件 HTML 报告）'
+status: '跨平台 CLI 可用（17/17 单测）· 已实战压测多赛作品'
+summary: '把“上线前人工点测容易漏、AI 模拟又容易吹成真调研”的痛点做成配置驱动 CLI：强制三层诚实证据隔离（真实 VoC 原文、合成浏览器预压测、5 分钟真人校准表），内置 PitchGate 答辩 PPT/PDF/报告四道离线硬红线体检。'
+verification: '已通过 17/17 pytest 与 Playwright 集成单测（适配 macOS / Windows），并实战用于《青囊智巡》与《天枢智控》的界面及报告预压测。明确边界：Layer ② 多画像 AI 模拟仅用于上线前低成本盲区排雷与假设生成，绝不替代真实人类用户调研。'
+stack:
+  - 'Python CLI (YAML 配置驱动)'
+  - 'Playwright Chromium 探针'
+  - 'PitchGate 离线红线引擎'
+  - '三层诚实证据架构'
+  - '零外链单文件 HTML 报告'
+metrics:
+  - value: '3 层隔离'
+    label: '真实 VoC / 模拟 / 真人校准'
+    note: '绝不把 AI 模拟包装成真实人类权威调研'
+  - value: '4 道红线'
+    label: 'PitchGate 离线答辩体检'
+    note: '残留词、字号密度、防串台与口播时长校准'
+  - value: '17 / 17'
+    label: 'pytest 与浏览器集成单测'
+    note: '覆盖预算熔断、探针采样与单文件报告渲染'
+  - value: '单文件 HTML'
+    label: '零外链离线可交互报告'
+    note: '内嵌对比图、轨迹截图与可打印校准清单'
+roleSpotlight:
+  badge: '独立开发 · 跨项目质量门禁与防翻车工具'
+  teamSize: '个人通用工程底座（跨 macOS / Windows）'
+  summary: '源自多场竞赛反复踩过的“静态检查全绿但评委第一眼觉得难用/串词/超时”教训，独立把多画像 UX 预压测与答辩文档红线审计沉淀为仅需 1 份 YAML 即可复用的标准化 CLI。'
+  myContributions:
+    - '设计并实现三层诚实证据架构：强制 HTTP 200 逐字原文核验（Layer ①）、真实 Playwright DOM/CSS 探针跑测（Layer ②）与自动计算预测命中率的 5 分钟真人校准打分表（Layer ③）。'
+    - '内置全局 LLM 调用次数硬熔断与密钥只读脱敏机制，严防测试报告或日志泄漏任何 API 凭据。'
+    - '开发 PitchGate（audit-deck）子命令，支持 .pptx / .pdf / .md / .txt 四道离线硬闸门检查，已实际拦截过多个竞赛交付物的残留词与跨项目口径串台风险。'
+architectureFlow:
+  - step: '01 / VoC 接地'
+    title: '公开原文抓取与校验'
+    detail: '仅保留 HTTP 200 且通过逐字子串比对的真实用户痛点，零编造来源。'
+  - step: '02 / 画像编译'
+    title: '多维参数化画像生成'
+    detail: '强制绑定 voc_id、视力/操作/耐心/焦虑属性，形成可复用测试群体。'
+  - step: '03 / 真实跑测'
+    title: 'Playwright DOM 探针'
+    detail: '在 375×812 与 1440×900 视口执行操作，实测字号、对比度、热区与焦点。'
+  - step: '04 / 答辩体检'
+    title: 'PitchGate 四闸门审计'
+    detail: '离线扫描内部残留词、密度字号、跨项目防串台与口播时长匹配度。'
+  - step: '05 / 报告与校准'
+    title: '单文件 HTML + 真人表'
+    detail: '输出离线可交互体检报告与 5 分钟真人抽检表，回填预判命中率。'
+modules:
+  - code: 'P1'
+    name: 'VoC 抓取与逐字校验器'
+    category: 'Layer ①'
+    busOrInterface: 'voc_collector.py · persona_compiler.py'
+    summary: '确保每条用户痛点与画像参数都可回溯到可点击的真实网页与原文子串。'
+    collaboration: '编译后的 personas.json 强制校验引用完整性后输入浏览器执行引擎（P2）。'
+  - code: 'P2'
+    name: 'Playwright 认知交互与 DOM 探针'
+    category: 'Layer ②'
+    busOrInterface: 'browser_runner.py · metrics_probe.py · 预算熔断'
+    summary: '驱动真实 Chromium 捕捉静态分析漏掉的遮挡、截断、焦点乱跳与理解困惑。'
+    collaboration: '搭配只读密钥脱敏与调用次数硬上限熔断，输出分阶段截图与指标 JSON。'
+  - code: 'P3'
+    name: 'PitchGate 答辩与报告离线审计器'
+    category: '硬红线门禁'
+    busOrInterface: 'persona-lab audit-deck (--no-llm 离线可用)'
+    summary: '面向 PPT、PDF 与设计报告的四道离线硬闸门检查，并支持可选 3 视角模拟评委追问。'
+    collaboration: '已实际应用于《天枢智控》18 页设计报告与《青囊智巡》答辩材料交稿前压测。'
+  - code: 'P4'
+    name: '离线单文件报告与真人校准清单'
+    category: 'Layer ③'
+    busOrInterface: 'report_builder.py -> report.html / pitch_report.html'
+    summary: '生成双击即开的零外链交互报告，并在报告中内置可勾选的 5 分钟真人校准清单。'
+    collaboration: '用极低人力成本抽检 AI 预判，自动核算模拟预判命中率，避免自嗨。'
+---
+
+## 为什么做《PersonaLab & PitchGate》
+
+在多个软硬件与产品竞赛里，最常见却最致命的翻车有两种：**一是“代码静态 0 告警，但真实用户点开就迷路”**；**二是“交稿前漏掉一句内部草稿话术、旧版本号或跨项目串台词”**。
+
+这套工具不试图用 AI 代替真人用户，而是把**“能提前用机器和真实浏览器排掉的低级雷”**自动化固化下来，再强制用三层标签把“真实来源 / 合成预压测 / 真人抽检”严格切开，让每次重要交付更稳、更诚实。

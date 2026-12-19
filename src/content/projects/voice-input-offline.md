@@ -3,7 +3,7 @@ title: '《Voice Input》Windows 离线语音输入工具'
 subtitle: '按住快捷键说话、松开自动识别并粘贴到任意输入框的纯本地桌面工具'
 category: '开源工具'
 featured: false
-order: 13
+order: 15
 period: '2026.08'
 context: '个人开源效率工具（MIT License）'
 role: '独立开发与 GitHub 开源维护'

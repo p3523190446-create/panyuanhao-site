@@ -3,7 +3,7 @@ title: '手机维修工单与店员协同微信小程序'
 subtitle: '围绕真实维修门店接单、进度跟踪、店员权限隔离与联系资料到期清理的小程序工程'
 category: 'Web 与产品'
 featured: false
-order: 12
+order: 14
 period: '2026.09 — 2026.10'
 context: '实体门店业务数字化实践'
 role: '独立产品设计与云开发研发'

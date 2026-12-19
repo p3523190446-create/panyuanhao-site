@@ -3,7 +3,7 @@ title: '《知序》面试练习与错题复盘工作台'
 subtitle: '涵盖前端、Python 与计算机基础的交互式练习、逐题解析与错题自动移出闭环'
 category: 'Web 与产品'
 featured: false
-order: 11
+order: 13
 period: '2026.10'
 context: '校内网络研发部招新与考核工程'
 role: '独立全栈开发'
