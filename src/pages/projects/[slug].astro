@@ -2,7 +2,8 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ImageLightbox from '../../components/ImageLightbox.astro';
-import { SITE_TITLE } from '../../consts';
+import { AUTHOR, SITE_TITLE } from '../../consts';
+import { getImageDimensions } from '../../utils/imageDimensions';
 
 export async function getStaticPaths() {
   const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -22,17 +23,56 @@ const d = project.data;
 const showStandaloneCover =
   Boolean(d.coverImage) &&
   !(d.liveEmbed && d.gallery?.some((item) => item.src === d.coverImage));
+const coverDims = getImageDimensions(d.coverImage);
+const siteOrigin = Astro.site?.toString() || 'https://panyuanhao.com/';
+const pageUrl = new URL(Astro.url.pathname, siteOrigin).toString();
+
+const projectJsonLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': d.repoUrl ? 'SoftwareSourceCode' : 'CreativeWork',
+  name: d.title,
+  alternateName: d.subtitle,
+  description: d.summary,
+  url: pageUrl,
+  inLanguage: 'zh-CN',
+  author: {
+    '@type': 'Person',
+    name: AUTHOR.name,
+    url: new URL('/', siteOrigin).toString()
+  },
+  about: d.category,
+  keywords: d.stack
+};
+if (d.coverImage) {
+  projectJsonLd.image = new URL(d.coverImage, siteOrigin).toString();
+}
+if (d.repoUrl) {
+  projectJsonLd.codeRepository = d.repoUrl;
+}
+if (d.award) {
+  projectJsonLd.award = d.award;
+}
+if (d.demoUrl) {
+  projectJsonLd.sameAs = [d.demoUrl];
+}
 ---
 
-<BaseLayout title={`${d.title} · ${SITE_TITLE}`} description={d.summary}>
+<BaseLayout
+  title={`${d.title} · ${SITE_TITLE}`}
+  description={d.summary}
+  image={d.coverImage}
+  imageAlt={d.coverAlt || d.title}
+  ogType="article"
+  jsonLd={projectJsonLd}
+>
   <article class="zhixing-container py-10 sm:py-14 max-w-5xl">
     <!-- 面包屑 -->
     <nav aria-label="页面路径" class="text-xs text-[var(--muted)] mb-7 flex flex-wrap items-center gap-2">
       <a href="/" class="hover:text-[var(--ink)]">首页</a>
-      <span>/</span>
+      <span aria-hidden="true">/</span>
       <a href="/projects/" class="hover:text-[var(--ink)]">全部项目</a>
-      <span>/</span>
-      <span class="text-[var(--ink)]">{d.title}</span>
+      <span aria-hidden="true">/</span>
+      <span class="text-[var(--ink)]" aria-current="page">{d.title}</span>
     </nav>
 
     <!-- 1. 头部元信息与摘要 -->
@@ -132,7 +172,7 @@ const showStandaloneCover =
                 href={d.liveEmbed.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-semibold hover:opacity-90 transition-opacity"
+                class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-[var(--accent-text)] text-[var(--accent-ink)] text-xs font-semibold hover:opacity-90 transition-opacity"
               >
                 {d.liveEmbed.openLabel || '新窗口全屏打开 ↗'}
               </a>
@@ -167,6 +207,11 @@ const showStandaloneCover =
             <img
               src={d.coverImage}
               alt={d.coverAlt || d.title}
+              width={coverDims?.width}
+              height={coverDims?.height}
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
               class="w-full h-auto max-h-[600px] object-contain block mx-auto"
             />
           </button>
@@ -217,7 +262,7 @@ const showStandaloneCover =
             <ol class="space-y-2 text-sm text-[var(--ink-soft)]">
               {d.roleSpotlight.myContributions.map((item, i) => (
                 <li class="flex items-start gap-2.5">
-                  <span class="font-mono-tabular text-xs font-semibold text-[var(--accent)] pt-0.5 flex-shrink-0">
+                  <span class="font-mono-tabular text-xs font-semibold text-[var(--accent-text)] pt-0.5 flex-shrink-0">
                     {String(i + 1).padStart(2, '0')}
                   </span>
                   <span class="leading-relaxed">{item}</span>
@@ -250,6 +295,7 @@ const showStandaloneCover =
                 type="button"
                 class="btn-editorial-secondary text-xs py-1.5 px-3.5 self-start sm:self-auto cursor-pointer"
                 data-toggle-all-modules
+                aria-expanded="false"
               >
                 全部展开模块细节
               </button>
@@ -274,7 +320,7 @@ const showStandaloneCover =
                 <div class="module-card flex flex-col justify-between gap-3">
                   <div class="space-y-2">
                     <div class="flex items-center justify-between gap-2 text-xs">
-                      <span class="font-mono-tabular font-semibold text-[var(--accent)]">{mod.code}</span>
+                      <span class="font-mono-tabular font-semibold text-[var(--accent-text)]">{mod.code}</span>
                       {mod.category && <span class="tag-pill text-[11px]">{mod.category}</span>}
                     </div>
                     <h3 class="text-base font-medium leading-snug">{mod.name}</h3>
@@ -352,27 +398,38 @@ const showStandaloneCover =
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {d.gallery.map((item) => (
-              <figure class="space-y-2.5 flex flex-col">
-                <button
-                  type="button"
-                  class="media-stage w-full h-72 sm:h-80 flex items-center justify-center p-2 cursor-zoom-in bg-[var(--surface)]"
-                  data-lightbox-trigger
-                  data-src={item.src}
-                  data-caption={item.caption}
-                  aria-label={`放大查看 ${item.caption}`}
-                >
-                  <img src={item.src} alt={item.caption} class="max-h-full max-w-full w-auto h-auto object-contain rounded block" loading="lazy" />
-                </button>
-                <figcaption class="flex items-start justify-between gap-3 text-xs text-[var(--muted)]">
-                  <span class="leading-relaxed">
-                    {item.tag && <span class="tag-pill text-[11px] mr-1.5">{item.tag}</span>}
-                    {item.caption}
-                  </span>
-                  <span class="whitespace-nowrap text-[var(--accent-text)] flex-shrink-0">放大 ↗</span>
-                </figcaption>
-              </figure>
-            ))}
+            {d.gallery.map((item) => {
+              const imgDims = getImageDimensions(item.src);
+              return (
+                <figure class="space-y-2.5 flex flex-col">
+                  <button
+                    type="button"
+                    class="media-stage w-full h-72 sm:h-80 flex items-center justify-center p-2 cursor-zoom-in bg-[var(--surface)]"
+                    data-lightbox-trigger
+                    data-src={item.src}
+                    data-caption={item.caption}
+                    aria-label={`放大查看 ${item.caption}`}
+                  >
+                    <img
+                      src={item.src}
+                      alt={item.caption}
+                      width={imgDims?.width}
+                      height={imgDims?.height}
+                      class="max-h-full max-w-full w-auto h-auto object-contain rounded block"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </button>
+                  <figcaption class="flex items-start justify-between gap-3 text-xs text-[var(--muted)]">
+                    <span class="leading-relaxed">
+                      {item.tag && <span class="tag-pill text-[11px] mr-1.5">{item.tag}</span>}
+                      {item.caption}
+                    </span>
+                    <span class="whitespace-nowrap text-[var(--accent-text)] flex-shrink-0">放大 ↗</span>
+                  </figcaption>
+                </figure>
+              );
+            })}
           </div>
         </section>
       )
@@ -413,24 +470,35 @@ const showStandaloneCover =
 
                 {doc.previewImages && doc.previewImages.length > 0 && (
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[var(--border)]">
-                    {doc.previewImages.map((img) => (
-                      <figure class="space-y-2">
-                        <button
-                          type="button"
-                          class="media-stage block w-full text-left cursor-zoom-in aspect-[3/4] bg-white"
-                          data-lightbox-trigger
-                          data-src={img.src}
-                          data-caption={img.caption}
-                          aria-label={`放大核验：${img.caption}`}
-                        >
-                          <img src={img.src} alt={img.caption} class="w-full h-full object-contain block" loading="lazy" />
-                        </button>
-                        <figcaption class="text-[13px] text-[var(--muted)] flex items-baseline justify-between gap-2">
-                          <span>{img.caption}</span>
-                          <span class="text-[var(--accent-text)] whitespace-nowrap font-medium">点击核验 ↗</span>
-                        </figcaption>
-                      </figure>
-                    ))}
+                    {doc.previewImages.map((img) => {
+                      const docImgDims = getImageDimensions(img.src);
+                      return (
+                        <figure class="space-y-2">
+                          <button
+                            type="button"
+                            class="media-stage block w-full text-left cursor-zoom-in aspect-[3/4] bg-white"
+                            data-lightbox-trigger
+                            data-src={img.src}
+                            data-caption={img.caption}
+                            aria-label={`放大核验：${img.caption}`}
+                          >
+                            <img
+                              src={img.src}
+                              alt={img.caption}
+                              width={docImgDims?.width}
+                              height={docImgDims?.height}
+                              class="w-full h-full object-contain block"
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          </button>
+                          <figcaption class="text-[13px] text-[var(--muted)] flex items-baseline justify-between gap-2">
+                            <span>{img.caption}</span>
+                            <span class="text-[var(--accent-text)] whitespace-nowrap font-medium">点击核验 ↗</span>
+                          </figcaption>
+                        </figure>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -560,7 +628,7 @@ const showStandaloneCover =
           prevProject && (
             <a href={`/projects/${prevProject.id}/`} class="block space-y-1 group">
               <div class="text-xs text-[var(--muted)]">← 上一个项目</div>
-              <div class="font-medium text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
+              <div class="font-medium text-[var(--ink)] group-hover:text-[var(--accent-text)] transition-colors">
                 {prevProject.data.title}
               </div>
             </a>
@@ -572,7 +640,7 @@ const showStandaloneCover =
           nextProject && (
             <a href={`/projects/${nextProject.id}/`} class="block space-y-1 group">
               <div class="text-xs text-[var(--muted)]">下一个项目 →</div>
-              <div class="font-medium text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
+              <div class="font-medium text-[var(--ink)] group-hover:text-[var(--accent-text)] transition-colors">
                 {nextProject.data.title}
               </div>
             </a>
@@ -598,6 +666,7 @@ const showStandaloneCover =
         details.forEach((el) => {
           el.open = anyClosed;
         });
+        btn.setAttribute('aria-expanded', String(anyClosed));
         btn.textContent = anyClosed ? '全部收起模块细节' : '全部展开模块细节';
       });
     });

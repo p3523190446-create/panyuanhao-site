@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /carelens-phone/
+
+Sitemap: https://panyuanhao.com/sitemap-index.xml

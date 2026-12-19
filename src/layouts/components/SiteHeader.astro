@@ -29,6 +29,7 @@ const navItems = [
             navItems.map((item) => (
               <a
                 href={item.href}
+                aria-current={item.match ? 'page' : undefined}
                 class:list={[
                   'whitespace-nowrap py-2 px-1 transition-colors',
                   item.match ? 'text-[var(--ink)] font-semibold' : 'text-[var(--muted)] hover:text-[var(--ink)]'
@@ -72,6 +73,7 @@ const navItems = [
         navItems.map((item) => (
           <a
             href={item.href}
+            aria-current={item.match ? 'page' : undefined}
             class:list={[
               'whitespace-nowrap inline-flex items-center min-h-[40px] px-1.5',
               item.match ? 'text-[var(--ink)] font-semibold' : 'text-[var(--muted)]'
@@ -91,6 +93,7 @@ const navItems = [
     const isDark = theme === 'dark';
     document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(isDark));
+      btn.setAttribute('aria-label', isDark ? '切换到工业浅色界面' : '切换到暗夜终端界面');
       const icon = btn.querySelector<HTMLElement>('[data-theme-icon]');
       const label = btn.querySelector<HTMLElement>('[data-theme-label]');
       if (icon) icon.textContent = isDark ? '☀' : '☾';
@@ -119,8 +122,9 @@ const navItems = [
       btn.addEventListener('click', () => {
         const input = document.querySelector<HTMLInputElement>('[data-archive-search]');
         if (input) {
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           input.focus();
-          input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          input.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
         } else {
           window.location.href = '/projects/#archive-search-input';
         }

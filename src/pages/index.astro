@@ -3,13 +3,39 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectArchive from '../components/ProjectArchive.astro';
 import ImageLightbox from '../components/ImageLightbox.astro';
+import { PROJECT_CATEGORIES } from '../content.config';
 import { AUTHOR, HONORS, MILESTONES, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { getImageDimensions } from '../utils/imageDimensions';
 
 const allProjects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const featuredProjects = allProjects.filter((p) => p.data.featured);
+const siteOrigin = Astro.site?.toString() || 'https://panyuanhao.com/';
+const heroOgProject = featuredProjects[0]?.data;
+
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: AUTHOR.name,
+  alternateName: AUTHOR.brand,
+  url: new URL('/', siteOrigin).toString(),
+  description: SITE_DESCRIPTION,
+  affiliation: {
+    '@type': 'CollegeOrUniversity',
+    name: '广东技术师范大学'
+  },
+  sameAs: [AUTHOR.githubUrl],
+  knowsAbout: [...PROJECT_CATEGORIES],
+  award: HONORS.map((h) => h.title)
+};
 ---
 
-<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
+<BaseLayout
+  title={SITE_TITLE}
+  description={SITE_DESCRIPTION}
+  image={heroOgProject?.coverImage}
+  imageAlt={heroOgProject?.coverAlt || SITE_TITLE}
+  jsonLd={personJsonLd}
+>
   <!-- 1. 精密工业工程坐标网格头屏（浅色 A 冷灰信号橙 / 深色 B 炭黑冷青微光） -->
   <section class="hero-ambient pt-14 pb-14 sm:pt-20 sm:pb-16">
     <div class="zhixing-container grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
@@ -98,6 +124,7 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
           featuredProjects.map((project, idx) => {
             const d = project.data;
             const unitCode = `#${String(idx + 1).padStart(2, '0')}`;
+            const coverDims = getImageDimensions(d.coverImage);
             return (
               <article class="unit-card" data-spot>
                 <div class="unit-bar font-mono-tabular text-[13px]">
@@ -117,7 +144,11 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
                     <img
                       src={d.coverImage}
                       alt={d.coverAlt || d.title}
+                      width={coverDims?.width}
+                      height={coverDims?.height}
                       loading={idx < 2 ? 'eager' : 'lazy'}
+                      fetchpriority={idx === 0 ? 'high' : undefined}
+                      decoding="async"
                       class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                     />
                   </a>

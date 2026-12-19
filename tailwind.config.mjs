@@ -10,15 +10,7 @@ export default {
 				xl: '1024px'
 			}
 		},
-		extend: {
-      typography: {
-        DEFAULT: {
-          css: {
-            maxWidth: '100%', // add required value here
-          }
-        }
-      }
-    },
+		extend: {},
 	},
-	plugins: [require('@tailwindcss/typography')],
+	plugins: [],
 }

@@ -1,19 +1,46 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ImageLightbox from '../components/ImageLightbox.astro';
-import { AUTHOR, HONORS, MILESTONES, SITE_TITLE } from '../consts';
+import { PROJECT_CATEGORIES } from '../content.config';
+import { AUTHOR, HONORS, MILESTONES, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+const siteOrigin = Astro.site?.toString() || 'https://panyuanhao.com/';
+const aboutDescription = '潘元昊（广东技术师范大学 2026 级智能科学与技术）的个人背景、能力方向与直接联系方式。';
+const aboutJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  name: `关于 · ${SITE_TITLE}`,
+  description: aboutDescription,
+  url: new URL('/about/', siteOrigin).toString(),
+  inLanguage: 'zh-CN',
+  mainEntity: {
+    '@type': 'Person',
+    name: AUTHOR.name,
+    alternateName: AUTHOR.brand,
+    url: new URL('/', siteOrigin).toString(),
+    description: SITE_DESCRIPTION,
+    affiliation: {
+      '@type': 'CollegeOrUniversity',
+      name: '广东技术师范大学'
+    },
+    sameAs: [AUTHOR.githubUrl],
+    knowsAbout: [...PROJECT_CATEGORIES],
+    award: HONORS.map((h) => h.title)
+  }
+};
 ---
 
 <BaseLayout
   title={`关于 · ${SITE_TITLE}`}
-  description="潘元昊（广东技术师范大学 2026 级智能科学与技术）的个人背景、能力方向与直接联系方式。"
+  description={aboutDescription}
+  jsonLd={aboutJsonLd}
 >
   <div class="hero-ambient pt-10 pb-10">
     <div class="zhixing-container max-w-4xl">
       <nav aria-label="页面路径" class="text-[13px] text-[var(--muted)] mb-4 flex items-center gap-2">
         <a href="/" class="hover:text-[var(--ink)] py-1">首页</a>
-        <span>/</span>
-        <span class="text-[var(--ink)] font-medium">关于</span>
+        <span aria-hidden="true">/</span>
+        <span class="text-[var(--ink)] font-medium" aria-current="page">关于</span>
       </nav>
       <h1 class="text-3xl sm:text-5xl font-bold tracking-[0.01em]">关于潘元昊</h1>
       <p class="text-base sm:text-lg text-[var(--ink-soft)] mt-3 leading-relaxed max-w-2xl">
@@ -114,7 +141,7 @@ import { AUTHOR, HONORS, MILESTONES, SITE_TITLE } from '../consts';
             <a href={`tel:${AUTHOR.phone}`} class="btn-editorial-primary text-[13px] min-h-[38px] py-1.5 px-3">
               拨打电话
             </a>
-            <button type="button" class="copy-chip" data-copy-text={AUTHOR.phone}>
+            <button type="button" class="copy-chip" data-copy-text={AUTHOR.phone} aria-label="复制联系电话">
               复制号码
             </button>
           </div>
@@ -124,7 +151,7 @@ import { AUTHOR, HONORS, MILESTONES, SITE_TITLE } from '../consts';
           <div class="text-[13px] text-[var(--muted)] font-medium">微信号</div>
           <div class="font-mono-tabular text-base font-bold text-[var(--ink)]">{AUTHOR.wechat}</div>
           <div class="flex flex-wrap gap-2 pt-1 mt-auto">
-            <button type="button" class="btn-editorial-primary text-[13px] min-h-[38px] py-1.5 px-3 cursor-pointer" data-copy-text={AUTHOR.wechat}>
+            <button type="button" class="btn-editorial-primary text-[13px] min-h-[38px] py-1.5 px-3 cursor-pointer" data-copy-text={AUTHOR.wechat} aria-label="复制微信号">
               复制微信号
             </button>
           </div>
@@ -137,7 +164,7 @@ import { AUTHOR, HONORS, MILESTONES, SITE_TITLE } from '../consts';
             <a href={`mailto:${AUTHOR.email}`} class="btn-editorial-primary text-[13px] min-h-[38px] py-1.5 px-3">
               发送邮件
             </a>
-            <button type="button" class="copy-chip" data-copy-text={AUTHOR.email}>
+            <button type="button" class="copy-chip" data-copy-text={AUTHOR.email} aria-label="复制电子邮箱">
               复制邮箱
             </button>
           </div>

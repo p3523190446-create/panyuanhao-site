@@ -12,7 +12,13 @@ export default defineConfig({
   image: {
     service: passthroughImageService()
   },
-  integrations: [mdx(), sitemap(), tailwind()],
+  integrations: [
+    mdx(),
+    sitemap({
+      filter: (page) => !page.includes('/carelens-phone/')
+    }),
+    tailwind()
+  ],
   markdown: {
     extendDefaultPlugins: true,
     rehypePlugins: [
