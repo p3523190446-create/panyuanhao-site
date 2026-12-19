@@ -87,6 +87,10 @@ demoUrl: 'https://craftpact-ai-boaxgqj25nd.qoder.website'
 repoUrl: 'https://github.com/p3523190446-create/craftpact-ai'
 ---
 
+## 在线直接体验
+
+- [打开《微匠智契 CraftPact AI》修手机防争议契约网站（公网可体验）](https://craftpact-ai-boaxgqj25nd.qoder.website)
+
 ## 背景与痛点
 
 线下维修门店与个人客户沟通时，常常因为一句“先帮我看看，能修就修”，在进水主板风险、旧伤划痕归属和最终封顶价上产生争议；长辈客户更难读懂密密麻麻的制式免责条款。

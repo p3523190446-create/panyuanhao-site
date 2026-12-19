@@ -78,6 +78,97 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
     </div>
   </section>
 
+  <!-- 1.5 在线可交互体验 · 点开即用快捷入口 -->
+  <section id="live-demos" class="py-10 sm:py-12 border-b border-[var(--border)]">
+    <div class="zhixing-container space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-[0.01em]">在线可交互体验 · 点开即用</h2>
+          <p class="text-sm text-[var(--muted)] mt-1">
+            无需下载安装，点下方按钮直接打开真实运行界面体验 3D 实车监测、修手机防争议契约与适老读屏对照。
+          </p>
+        </div>
+        <span class="font-mono-tabular text-xs font-semibold text-[var(--verify-ink)] whitespace-nowrap">● 3 个在线入口已就绪</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <article class="unit-card p-5 flex flex-col gap-3" data-spot>
+          <div class="flex items-center justify-between gap-2">
+            <span class="tag-pill text-xs font-semibold">3D 实时监测</span>
+            <span class="font-mono-tabular text-xs text-[var(--muted)]">#01</span>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-base sm:text-lg font-bold leading-snug">《天枢智控》Mac 3D 驾驶舱</h3>
+            <p class="text-[13px] text-[var(--ink-soft)] leading-relaxed">
+              浏览器直看 3D 小车自动旋转监测、5Hz 遥测模拟、小天智能体对话及麦轮 / 红外 / 云台控制。
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 pt-2 mt-auto">
+            <a
+              href="/tianshu-console/"
+              class="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded bg-[var(--accent)] text-[var(--accent-ink)] text-[13px] font-semibold hover:opacity-90 transition-opacity"
+            >
+              直接打开 3D 控制面板 ↗
+            </a>
+            <a href="/projects/tianshu-appliance/" class="editorial-link text-[13px] py-1">
+              项目档案 →
+            </a>
+          </div>
+        </article>
+
+        <article class="unit-card p-5 flex flex-col gap-3" data-spot>
+          <div class="flex items-center justify-between gap-2">
+            <span class="tag-pill text-xs font-semibold">公网可体验</span>
+            <span class="font-mono-tabular text-xs text-[var(--muted)]">#06</span>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-base sm:text-lg font-bold leading-snug">《微匠智契》修手机契约站</h3>
+            <p class="text-[13px] text-[var(--ink-soft)] leading-relaxed">
+              手机维修前防扯皮工具：SVG 部位点选、旧伤标注、平滑签字与 SHA-256 防篡改高清长图。
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 pt-2 mt-auto">
+            <a
+              href="https://craftpact-ai-boaxgqj25nd.qoder.website"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded bg-[var(--accent)] text-[var(--accent-ink)] text-[13px] font-semibold hover:opacity-90 transition-opacity"
+            >
+              打开修手机契约网站 ↗
+            </a>
+            <a href="/projects/craftpact-ai/" class="editorial-link text-[13px] py-1">
+              项目档案 →
+            </a>
+          </div>
+        </article>
+
+        <article class="unit-card p-5 flex flex-col gap-3" data-spot>
+          <div class="flex items-center justify-between gap-2">
+            <span class="tag-pill text-xs font-semibold">双端真机测</span>
+            <span class="font-mono-tabular text-xs text-[var(--muted)]">#05</span>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-base sm:text-lg font-bold leading-snug">《青囊智巡》适老读屏靶场</h3>
+            <p class="text-[13px] text-[var(--ink-soft)] leading-relaxed">
+              手机开启 TalkBack / 旁白直接对照体验医院挂号页面修复前后 12 处无障碍与适老改造。
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 pt-2 mt-auto">
+            <a
+              href="/carelens-phone/"
+              class="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded bg-[var(--accent)] text-[var(--accent-ink)] text-[13px] font-semibold hover:opacity-90 transition-opacity"
+            >
+              进入读屏体验页 ↗
+            </a>
+            <a href="/projects/carelens-ict/" class="editorial-link text-[13px] py-1">
+              项目档案 →
+            </a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <!-- 2. 精选代表作：3×2 精密仪器规格卡矩阵（每张卡独立实体归属 + 鼠标微光反馈） -->
   <section id="featured" class="py-14 sm:py-16 border-b border-[var(--border)]">
     <div class="zhixing-container">
@@ -170,9 +261,9 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
                       {d.demoUrl && (
                         <a
                           href={d.demoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="text-[var(--ink-soft)] hover:text-[var(--ink)] py-1 transition-colors"
+                          target={d.demoUrl.startsWith('https://panyuanhao.com/') ? undefined : '_blank'}
+                          rel={d.demoUrl.startsWith('https://panyuanhao.com/') ? undefined : 'noopener noreferrer'}
+                          class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-[var(--accent)] text-[var(--accent-ink)] font-semibold text-xs hover:opacity-90 transition-opacity"
                         >
                           在线体验 ↗
                         </a>

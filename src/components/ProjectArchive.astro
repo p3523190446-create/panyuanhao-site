@@ -249,9 +249,9 @@ const counts = Object.fromEntries(
                         {d.demoUrl && (
                           <a
                             href={d.demoUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="text-[var(--ink-soft)] hover:text-[var(--ink)] py-1 transition-colors"
+                            target={d.demoUrl.startsWith('https://panyuanhao.com/') ? undefined : '_blank'}
+                            rel={d.demoUrl.startsWith('https://panyuanhao.com/') ? undefined : 'noopener noreferrer'}
+                            class="px-2.5 py-1 rounded border border-[var(--accent)] text-[var(--accent-text)] font-semibold hover:bg-[var(--accent)] hover:text-[var(--accent-ink)] transition-colors"
                           >
                             在线演示 ↗
                           </a>

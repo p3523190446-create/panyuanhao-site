@@ -1,0 +1,18 @@
+{
+  "name": "天枢智控 2.0 · 物理验真审计台",
+  "short_name": "天枢智控",
+  "description": "面向 603 旧平台协议自愈、CH32 云台主动寻视与 FrameShield 视觉物理验真的端到端闭环中枢",
+  "start_url": "/tianshu-console/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F7F6F2",
+  "theme_color": "#F7F6F2",
+  "icons": [
+    {
+      "src": "/tianshu-console/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
