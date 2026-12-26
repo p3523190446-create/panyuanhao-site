@@ -173,15 +173,13 @@ const counts = Object.fromEntries(
                   >
                     详情 ↗
                   </a>
-                  <button
-                    type="button"
-                    tabindex="-1"
+                  <span
                     aria-hidden="true"
-                    class="w-10 h-10 rounded border border-[var(--border-strong)] bg-[var(--surface)] flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer no-print"
+                    class="w-10 h-10 rounded border border-[var(--border-strong)] bg-[var(--surface)] inline-flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer select-none no-print"
                     data-ledger-toggle
                   >
                     <span class="ledger-chevron text-base leading-none">+</span>
-                  </button>
+                  </span>
                 </div>
               </div>
             </div>
@@ -360,6 +358,9 @@ const counts = Object.fromEntries(
           } else {
             url.searchParams.delete('q');
           }
+          if (url.hash === '#archive-search-input') {
+            url.hash = '';
+          }
           const nextHref = `${url.pathname}${url.search}${url.hash}`;
           const currentHref = `${window.location.pathname}${window.location.search}${window.location.hash}`;
           if (nextHref !== currentHref) {
@@ -457,7 +458,7 @@ const counts = Object.fromEntries(
       resetBtn?.addEventListener('click', resetAll);
 
       items.forEach((item) => {
-        const toggles = item.querySelectorAll<HTMLButtonElement>('[data-ledger-toggle]');
+        const toggles = item.querySelectorAll<HTMLElement>('[data-ledger-toggle]');
         const primaryToggle = item.querySelector<HTMLButtonElement>('[data-ledger-primary-toggle]');
         const drawer = item.querySelector<HTMLElement>('[data-ledger-drawer]');
         toggles.forEach((btn) => {

@@ -870,8 +870,8 @@ div[id='details'] {
     margin: auto;
     width: min(calc(100vw - 16px), 1160px);
     max-width: min(calc(100vw - 16px), 1160px);
-    max-height: 92dvh;
     max-height: 92vh;
+    max-height: 92dvh;
     padding: 0;
     border: 1px solid var(--border-strong);
     border-radius: 4px;
@@ -931,6 +931,7 @@ div[id='details'] {
     display: block;
     max-width: 100%;
     max-height: calc(92vh - 178px);
+    max-height: calc(92dvh - 178px);
     width: auto;
     height: auto;
     object-fit: contain;
@@ -1252,6 +1253,10 @@ div[id='details'] {
   .editorial-disclosure > summary {
     break-after: avoid;
     page-break-after: avoid;
+  }
+
+  .media-stage.aspect-\[3\/4\] {
+    aspect-ratio: auto !important;
   }
 
   img {

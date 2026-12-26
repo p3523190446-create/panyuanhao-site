@@ -254,10 +254,10 @@ const personJsonLd = {
                 </p>
                 <p class="text-[13px] text-[var(--muted)] leading-relaxed">{honor.note}</p>
 
-                <div class="pt-2.5 border-t border-[var(--border)] flex flex-wrap items-center gap-3">
+                <div class="pt-2.5 border-t border-[var(--border)] flex flex-wrap items-center gap-3 no-print">
                   <button
                     type="button"
-                    class="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded border border-[var(--border-strong)] bg-[var(--surface)] text-[13px] font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-text)] transition-colors cursor-pointer no-print"
+                    class="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded border border-[var(--border-strong)] bg-[var(--surface)] text-[13px] font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-text)] transition-colors cursor-pointer"
                     data-lightbox-trigger
                     data-src={honor.docPreview}
                     data-caption={honor.docPreviewCaption}
@@ -272,6 +272,9 @@ const personJsonLd = {
                   >
                     打开完整官方 PDF ↗
                   </a>
+                </div>
+                <div class="print-only pt-2 border-t border-[var(--border)] text-xs text-[var(--muted)] font-mono-tabular break-all">
+                  官方红章 PDF 原件：https://panyuanhao.com{honor.docPdf}
                 </div>
               </div>
             ))
