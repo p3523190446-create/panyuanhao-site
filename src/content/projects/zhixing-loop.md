@@ -20,7 +20,7 @@ coverImage: '/images/projects/zhixing-loop-car-studio.jpg'
 coverAlt: '《知行回路》CH32V307 全向麦轮智能小车：完整保留双轴云台相机、车头超声与八路巡线板、三路 OLED 屏、车载安卓手机与顶层主控扩展板'
 galleryTitle: '九模块硬件全景拆解、真实台架装配与控制界面'
 gallery:
-  - src: '/images/projects/zhixing-9modules-diagram.png'
+  - src: '/images/projects/zhixing-9modules-diagram.webp'
     tag: '九模块拆解'
     caption: '《知行回路》CH32V307 九大核心硬件模块分布与引脚总线图（01 姿态至 09 麦轮驱动）'
   - src: '/images/projects/zhixing-loop-car.jpg'

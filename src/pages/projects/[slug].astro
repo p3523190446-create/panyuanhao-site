@@ -27,6 +27,31 @@ const coverDims = getImageDimensions(d.coverImage);
 const siteOrigin = Astro.site?.toString() || 'https://panyuanhao.com/';
 const pageUrl = new URL(Astro.url.pathname, siteOrigin).toString();
 
+const hasArchitecture = Boolean(
+  (d.architectureFlow && d.architectureFlow.length > 0) || (d.modules && d.modules.length > 0)
+);
+const optionalSections: { id: string; label: string }[] = [];
+if (d.liveEmbed) optionalSections.push({ id: 'live-embed', label: '在线体验' });
+if (d.roleSpotlight) optionalSections.push({ id: 'role', label: '个人职责' });
+if (hasArchitecture) optionalSections.push({ id: 'architecture', label: '模块协作' });
+if (d.processTimeline && d.processTimeline.length > 0)
+  optionalSections.push({ id: 'timeline', label: '研发过程' });
+if (d.gallery && d.gallery.length > 0) optionalSections.push({ id: 'gallery', label: '实测图集' });
+if (d.officialDocs && d.officialDocs.length > 0)
+  optionalSections.push({ id: 'official-docs', label: '官方公示' });
+if (d.reports && d.reports.length > 0) optionalSections.push({ id: 'reports', label: '工程报告' });
+if (d.reflection) optionalSections.push({ id: 'reflection', label: '赛后反思' });
+
+const hasJumpBar = optionalSections.length >= 3;
+const jumpSections = hasJumpBar
+  ? [
+      ...optionalSections.filter((s) => s.id !== 'reflection'),
+      { id: 'details', label: '背景详解' },
+      ...optionalSections.filter((s) => s.id === 'reflection'),
+      { id: 'verification', label: '验证边界' }
+    ]
+  : [];
+
 const projectJsonLd: Record<string, unknown> = {
   '@context': 'https://schema.org',
   '@type': d.repoUrl ? 'SoftwareSourceCode' : 'CreativeWork',
@@ -65,14 +90,17 @@ if (d.demoUrl) {
   ogType="article"
   jsonLd={projectJsonLd}
 >
-  <article class="zhixing-container py-10 sm:py-14 max-w-5xl">
+  <article
+    class="zhixing-container py-10 sm:py-14 max-w-5xl"
+    data-has-jump-bar={hasJumpBar ? 'true' : undefined}
+  >
     <!-- 面包屑 -->
-    <nav aria-label="页面路径" class="text-xs text-[var(--muted)] mb-7 flex flex-wrap items-center gap-2">
-      <a href="/" class="hover:text-[var(--ink)]">首页</a>
+    <nav aria-label="页面路径" class="text-[13px] text-[var(--muted)] mb-5 flex flex-wrap items-center gap-2 no-print">
+      <a href="/" class="inline-flex items-center min-h-[38px] hover:text-[var(--ink)]">首页</a>
       <span aria-hidden="true">/</span>
-      <a href="/projects/" class="hover:text-[var(--ink)]">全部项目</a>
+      <a href="/projects/" class="inline-flex items-center min-h-[38px] hover:text-[var(--ink)]">全部项目</a>
       <span aria-hidden="true">/</span>
-      <span class="text-[var(--ink)]" aria-current="page">{d.title}</span>
+      <span class="text-[var(--ink)] font-medium" aria-current="page">{d.title}</span>
     </nav>
 
     <!-- 1. 头部元信息与摘要 -->
@@ -118,27 +146,30 @@ if (d.demoUrl) {
         {d.stack.map((tech) => <span class="tag-pill">{tech}</span>)}
       </div>
 
-      {
-        (d.demoUrl || d.repoUrl || d.reflection) && (
-          <div class="flex flex-wrap items-center gap-4 pt-2">
-            {d.demoUrl && (
-              <a href={d.demoUrl} target="_blank" rel="noopener noreferrer" class="btn-editorial-primary text-xs">
-                打开在线演示 ↗
-              </a>
-            )}
-            {d.repoUrl && (
-              <a href={d.repoUrl} target="_blank" rel="noopener noreferrer" class="btn-editorial-secondary text-xs">
-                查看 GitHub 源码 ↗
-              </a>
-            )}
-            {d.reflection && (
-              <a href="#reflection" class="btn-editorial-secondary text-xs">
-                阅读赛后反思 ↓
-              </a>
-            )}
-          </div>
-        )
-      }
+      <div class="flex flex-wrap items-center gap-3 pt-2 no-print">
+        {d.demoUrl && (
+          <a href={d.demoUrl} target="_blank" rel="noopener noreferrer" class="btn-editorial-primary text-xs min-h-[38px] py-1.5 px-3.5">
+            打开在线演示 ↗
+          </a>
+        )}
+        {d.repoUrl && (
+          <a href={d.repoUrl} target="_blank" rel="noopener noreferrer" class="btn-editorial-secondary text-xs min-h-[38px] py-1.5 px-3.5">
+            查看 GitHub 源码 ↗
+          </a>
+        )}
+        {d.reflection && (
+          <a href="#reflection" class="btn-editorial-secondary text-xs min-h-[38px] py-1.5 px-3.5">
+            阅读赛后反思 ↓
+          </a>
+        )}
+        <button
+          type="button"
+          class="btn-editorial-secondary text-xs min-h-[38px] py-1.5 px-3.5 cursor-pointer"
+          data-print-trigger
+        >
+          打印 / 存 PDF
+        </button>
+      </div>
     </header>
 
     <!-- 2. 关键量化指标条（若有） -->
@@ -155,6 +186,21 @@ if (d.demoUrl) {
             ))}
           </div>
         </section>
+      )
+    }
+
+    <!-- 2.2 吸顶章节导览条（仅当可选区块 >= 3 时渲染） -->
+    {
+      hasJumpBar && (
+        <nav aria-label="本页章节导览" class="section-jump-bar no-print" data-section-jump>
+          <div class="section-jump-list">
+            {jumpSections.map((sec) => (
+              <a href={`#${sec.id}`} class="jump-link" data-jump-target={sec.id}>
+                {sec.label}
+              </a>
+            ))}
+          </div>
+        </nav>
       )
     }
 
@@ -187,6 +233,10 @@ if (d.demoUrl) {
               referrerpolicy="no-referrer-when-downgrade"
               class="w-full h-[540px] sm:h-[680px] block border-0 bg-white"
             />
+            <div class="print-only p-4 text-xs text-[var(--ink-soft)] border-t border-[var(--border)] bg-[var(--surface-card)]">
+              <div class="font-semibold text-[var(--ink)] mb-1">公网在线交互体验地址（纸面打印替代说明）</div>
+              <div class="font-mono-tabular break-all">{d.liveEmbed.url}</div>
+            </div>
           </div>
         </section>
       )
@@ -217,7 +267,7 @@ if (d.demoUrl) {
           </button>
           <figcaption class="mt-2.5 flex items-baseline justify-between gap-4 text-xs text-[var(--muted)]">
             <span>{d.coverAlt}</span>
-            <span class="whitespace-nowrap text-[var(--accent-text)]">点击看大图</span>
+            <span class="whitespace-nowrap text-[var(--accent-text)]" data-lightbox-hint>点击看大图</span>
           </figcaption>
         </figure>
       )
@@ -226,7 +276,7 @@ if (d.demoUrl) {
     <!-- 4. 我在团队中的核心作用与分工边界（重点高亮） -->
     {
       d.roleSpotlight && (
-        <section class="role-spotlight my-10 space-y-4">
+        <section id="role" class="role-spotlight my-10 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
             <div class="role-spotlight-accent">
               <h2 class="text-xl sm:text-2xl font-bold">
@@ -282,8 +332,8 @@ if (d.demoUrl) {
 
     <!-- 5. 系统构成、模块拆解与模块间协作 -->
     {
-      ((d.architectureFlow && d.architectureFlow.length > 0) || (d.modules && d.modules.length > 0)) && (
-        <section class="my-12 space-y-6" data-modules-section>
+      hasArchitecture && (
+        <section id="architecture" class="my-12 space-y-6" data-modules-section>
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[var(--border)] pb-3">
             <div>
               <h2 class="text-2xl sm:text-3xl font-bold">
@@ -362,7 +412,7 @@ if (d.demoUrl) {
     <!-- 6. 真实研发与比赛过程时间线 -->
     {
       d.processTimeline && d.processTimeline.length > 0 && (
-        <section class="my-12 space-y-5">
+        <section id="timeline" class="my-12 space-y-5">
           <div class="border-b border-[var(--border)] pb-3">
             <h2 class="text-2xl sm:text-3xl font-bold">
               真实研发、排障与竞赛推进过程
@@ -390,7 +440,7 @@ if (d.demoUrl) {
     <!-- 7. 过程与实测图集 -->
     {
       d.gallery && d.gallery.length > 0 && (
-        <section class="my-12 space-y-5">
+        <section id="gallery" class="my-12 space-y-5">
           <div class="border-b border-[var(--border)] pb-3">
             <h2 class="text-2xl sm:text-3xl font-bold">
               {d.galleryTitle || '过程实拍、硬件拆解与真机实测'}
@@ -425,7 +475,7 @@ if (d.demoUrl) {
                       {item.tag && <span class="tag-pill text-[11px] mr-1.5">{item.tag}</span>}
                       {item.caption}
                     </span>
-                    <span class="whitespace-nowrap text-[var(--accent-text)] flex-shrink-0">放大 ↗</span>
+                    <span class="whitespace-nowrap text-[var(--accent-text)] flex-shrink-0" data-lightbox-hint>放大 ↗</span>
                   </figcaption>
                 </figure>
               );
@@ -438,7 +488,7 @@ if (d.demoUrl) {
     <!-- 8. 官方红章公示与路演文件 -->
     {
       d.officialDocs && d.officialDocs.length > 0 && (
-        <section class="my-12 space-y-5">
+        <section id="official-docs" class="my-12 space-y-5">
           <div class="border-b border-[var(--border)] pb-3">
             <h2 class="text-2xl sm:text-3xl font-bold">
               官方红章公示文件与评审材料
@@ -494,7 +544,7 @@ if (d.demoUrl) {
                           </button>
                           <figcaption class="text-[13px] text-[var(--muted)] flex items-baseline justify-between gap-2">
                             <span>{img.caption}</span>
-                            <span class="text-[var(--accent-text)] whitespace-nowrap font-medium">点击核验 ↗</span>
+                            <span class="text-[var(--accent-text)] whitespace-nowrap font-medium" data-lightbox-hint>点击核验 ↗</span>
                           </figcaption>
                         </figure>
                       );
@@ -511,7 +561,7 @@ if (d.demoUrl) {
     <!-- 9. 可展开工程报告与深度技术复盘 -->
     {
       d.reports && d.reports.length > 0 && (
-        <section class="my-12 space-y-4">
+        <section id="reports" class="my-12 space-y-4">
           <div class="border-b border-[var(--border)] pb-3">
             <h2 class="text-2xl sm:text-3xl font-bold">
               工程设计报告与实测技术复盘（点击展开深读）
@@ -554,14 +604,14 @@ if (d.demoUrl) {
     }
 
     <!-- 10. 详情正文（Markdown 正文） -->
-    <div class="zhixing-prose max-w-3xl my-10">
+    <div id="details" class="zhixing-prose max-w-3xl my-10">
       <Content />
     </div>
 
     <!-- 11. 赛后反思与自我迭代 -->
     {
       d.reflection && (
-        <section id="reflection" class="reflection-panel my-10 space-y-5 scroll-mt-24">
+        <section id="reflection" class="reflection-panel my-10 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-[var(--border)]">
             <div>
               <h2 class="text-xl sm:text-2xl font-bold">
@@ -613,7 +663,7 @@ if (d.demoUrl) {
     }
 
     <!-- 12. 验证边界醒目说明 -->
-    <section class="verify-callout my-8 text-sm leading-relaxed max-w-3xl">
+    <section id="verification" class="verify-callout my-8 text-sm leading-relaxed max-w-3xl">
       <div class="verify-label mb-1">已验证范围与客观边界</div>
       <p class="text-[var(--ink)]">{d.verification}</p>
     </section>
@@ -621,7 +671,7 @@ if (d.demoUrl) {
     <!-- 上下篇细线导航 -->
     <nav
       aria-label="上下项目导航"
-      class="mt-14 pt-6 border-t border-[var(--border)] grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm"
+      class="mt-14 pt-6 border-t border-[var(--border)] grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm no-print"
     >
       <div>
         {
@@ -654,24 +704,149 @@ if (d.demoUrl) {
 </BaseLayout>
 
 <script>
+  let cleanupJumpSpy: (() => void) | null = null;
+
   function initModulesToggleAll() {
     document.querySelectorAll<HTMLElement>('[data-modules-section]').forEach((sec) => {
       const btn = sec.querySelector<HTMLButtonElement>('[data-toggle-all-modules]');
       if (!btn || btn.dataset.bound === 'true') return;
       btn.dataset.bound = 'true';
 
+      const getDetails = () =>
+        Array.from(sec.querySelectorAll<HTMLDetailsElement>('[data-module-detail]'));
+
+      const syncButtonState = () => {
+        const details = getDetails();
+        if (details.length === 0) return;
+        const allOpen = details.every((el) => el.open);
+        btn.setAttribute('aria-expanded', String(allOpen));
+        btn.textContent = allOpen ? '全部收起模块细节' : '全部展开模块细节';
+      };
+
       btn.addEventListener('click', () => {
-        const details = sec.querySelectorAll<HTMLDetailsElement>('[data-module-detail]');
-        const anyClosed = Array.from(details).some((el) => !el.open);
+        const details = getDetails();
+        const allOpen = details.every((el) => el.open);
+        const nextOpen = !allOpen;
         details.forEach((el) => {
-          el.open = anyClosed;
+          el.open = nextOpen;
         });
-        btn.setAttribute('aria-expanded', String(anyClosed));
-        btn.textContent = anyClosed ? '全部收起模块细节' : '全部展开模块细节';
+        syncButtonState();
       });
+
+      getDetails().forEach((el) => {
+        el.addEventListener('toggle', syncButtonState);
+      });
+
+      syncButtonState();
     });
   }
 
-  initModulesToggleAll();
-  document.addEventListener('astro:page-load', initModulesToggleAll);
+  function initSectionJumpBar() {
+    if (cleanupJumpSpy) {
+      cleanupJumpSpy();
+      cleanupJumpSpy = null;
+    }
+
+    const bar = document.querySelector<HTMLElement>('[data-section-jump]');
+    if (!bar) {
+      document.documentElement.style.setProperty('--jump-bar-h', '0px');
+      return;
+    }
+
+    const syncBarHeight = () => {
+      const h = Math.ceil(bar.getBoundingClientRect().height);
+      document.documentElement.style.setProperty('--jump-bar-h', `${h}px`);
+    };
+    syncBarHeight();
+
+    const links = Array.from(bar.querySelectorAll<HTMLAnchorElement>('[data-jump-target]'));
+    const targets = links
+      .map((link) => {
+        const id = link.dataset.jumpTarget || '';
+        const el = id ? document.getElementById(id) : null;
+        return el ? { id, el, link } : null;
+      })
+      .filter((item): item is { id: string; el: HTMLElement; link: HTMLAnchorElement } =>
+        Boolean(item)
+      );
+
+    if (targets.length === 0) return;
+
+    let activeId = targets[0].id;
+    const setActive = (nextId: string) => {
+      activeId = nextId;
+      targets.forEach(({ id, link }) => {
+        const isCurrent = id === activeId;
+        if (isCurrent) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+    };
+
+    const resolveActiveByPosition = () => {
+      const headerH =
+        parseInt(getComputedStyle(document.documentElement).getPropertyValue('--site-header-h'), 10) ||
+        61;
+      const barH = Math.ceil(bar.getBoundingClientRect().height) || 44;
+      const threshold = headerH + barH + 40;
+      let chosen = targets[0].id;
+      for (const t of targets) {
+        if (t.el.getBoundingClientRect().top <= threshold) {
+          chosen = t.id;
+        }
+      }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
+        chosen = targets[targets.length - 1].id;
+      }
+      setActive(chosen);
+    };
+
+    const observer = new IntersectionObserver(
+      () => {
+        resolveActiveByPosition();
+      },
+      { rootMargin: '-18% 0px -65% 0px', threshold: [0, 0.05] }
+    );
+    targets.forEach((t) => observer.observe(t.el));
+
+    let rafPending = false;
+    const onScroll = () => {
+      if (rafPending) return;
+      rafPending = true;
+      window.requestAnimationFrame(() => {
+        rafPending = false;
+        resolveActiveByPosition();
+      });
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', syncBarHeight, { passive: true });
+    resolveActiveByPosition();
+
+    cleanupJumpSpy = () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', syncBarHeight);
+    };
+  }
+
+  function initProjectDetailEnhancements() {
+    initModulesToggleAll();
+    initSectionJumpBar();
+  }
+
+  if (!(window as any).__zhixingDetailSwapBound) {
+    (window as any).__zhixingDetailSwapBound = true;
+    document.addEventListener('astro:before-swap', () => {
+      if (cleanupJumpSpy) {
+        cleanupJumpSpy();
+        cleanupJumpSpy = null;
+      }
+    });
+  }
+
+  initProjectDetailEnhancements();
+  document.addEventListener('astro:page-load', initProjectDetailEnhancements);
 </script>

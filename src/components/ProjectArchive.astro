@@ -16,6 +16,8 @@ const counts = Object.fromEntries(
 ---
 
 <section class="py-14 sm:py-16" data-archive-root>
+  {!showHeading && <h2 class="sr-only">全部项目检索列表</h2>}
+
   {
     showHeading && (
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
@@ -46,7 +48,7 @@ const counts = Object.fromEntries(
   }
 
   <!-- 分类与工业边框搜索栏 -->
-  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-5">
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-5" data-archive-controls>
     <div class="flex flex-wrap gap-2" role="group" aria-label="按项目类别筛选">
       <button
         type="button"
@@ -104,7 +106,7 @@ const counts = Object.fromEntries(
     )
   }
 
-  <!-- 13 项工业清单表（支持平滑手风琴展开预览 + 详情跳转） -->
+  <!-- 全量项目工业清单表（支持平滑手风琴展开预览、封面图按需加载与详情跳转） -->
   <div class="ledger-table divide-y divide-[var(--border)]" data-archive-list>
     {
       projects.map((project) => {
@@ -137,8 +139,9 @@ const counts = Object.fromEntries(
             <div class="px-4 py-3.5 sm:px-5 flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-5 hover:bg-[var(--surface-hover)] transition-colors">
               <button
                 type="button"
-                class="flex-1 text-left flex items-start gap-3.5 sm:gap-4 cursor-pointer group/btn"
+                class="flex-1 min-h-[44px] text-left flex items-start gap-3.5 sm:gap-4 cursor-pointer group/btn"
                 data-ledger-toggle
+                data-ledger-primary-toggle
                 aria-expanded="false"
                 aria-controls={drawerId}
               >
@@ -166,25 +169,24 @@ const counts = Object.fromEntries(
                 <div class="flex items-center gap-2.5">
                   <a
                     href={`/projects/${project.id}/`}
-                    class="editorial-link text-[13px] py-1.5 px-1 whitespace-nowrap"
+                    class="editorial-link inline-flex items-center min-h-[38px] text-[13px] px-2 whitespace-nowrap"
                   >
                     详情 ↗
                   </a>
                   <button
                     type="button"
-                    class="w-9 h-9 rounded border border-[var(--border-strong)] bg-[var(--surface)] flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
+                    tabindex="-1"
+                    aria-hidden="true"
+                    class="w-10 h-10 rounded border border-[var(--border-strong)] bg-[var(--surface)] flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer no-print"
                     data-ledger-toggle
-                    aria-expanded="false"
-                    aria-controls={drawerId}
-                    aria-label={`展开或收起 ${d.title} 简介`}
                   >
-                    <span class="ledger-chevron text-base leading-none" aria-hidden="true">+</span>
+                    <span class="ledger-chevron text-base leading-none">+</span>
                   </button>
                 </div>
               </div>
             </div>
 
-            <!-- 展开态抽屉：真实缩略图（若有）、职责、模块摘要、验证边界与外链 -->
+            <!-- 展开态抽屉：按需加载缩略图（零首屏冗余流量）、职责、模块摘要、验证边界与外链 -->
             <div id={drawerId} class="ledger-drawer" data-ledger-drawer inert>
               <div class="ledger-drawer-inner">
                 <div class="px-4 pb-5 pt-4 sm:pl-16 sm:pr-5 border-t border-dashed border-[var(--border)] bg-[var(--surface)] grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -195,14 +197,24 @@ const counts = Object.fromEntries(
                       class="lg:col-span-4 media-stage block aspect-[16/10]"
                     >
                       <img
-                        src={d.coverImage}
+                        data-deferred-src={d.coverImage}
                         alt={d.coverAlt || d.title}
                         width={coverDims?.width}
                         height={coverDims?.height}
-                        loading="lazy"
                         decoding="async"
                         class="w-full h-full object-cover"
                       />
+                      <noscript>
+                        <img
+                          src={d.coverImage}
+                          alt={d.coverAlt || d.title}
+                          width={coverDims?.width}
+                          height={coverDims?.height}
+                          loading="lazy"
+                          decoding="async"
+                          class="w-full h-full object-cover"
+                        />
+                      </noscript>
                     </a>
                   )}
 
@@ -251,7 +263,7 @@ const counts = Object.fromEntries(
                       </div>
 
                       <div class="flex flex-wrap items-center gap-4 text-[13px]">
-                        <a href={`/projects/${project.id}/`} class="editorial-link py-1">
+                        <a href={`/projects/${project.id}/`} class="editorial-link inline-flex items-center min-h-[38px]">
                           进入完整详情 →
                         </a>
                         {d.repoUrl && (
@@ -259,7 +271,7 @@ const counts = Object.fromEntries(
                             href={d.repoUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="text-[var(--ink-soft)] hover:text-[var(--ink)] py-1 transition-colors"
+                            class="inline-flex items-center min-h-[38px] text-[var(--ink-soft)] hover:text-[var(--ink)] transition-colors"
                           >
                             GitHub 源码 ↗
                           </a>
@@ -288,6 +300,18 @@ const counts = Object.fromEntries(
 </section>
 
 <script>
+  function focusSearchIfHashMatches() {
+    if (window.location.hash !== '#archive-search-input') return;
+    const input = document.getElementById('archive-search-input') as HTMLInputElement | null;
+    if (!input) return;
+    input.focus();
+    window.requestAnimationFrame(() => {
+      if (window.location.hash === '#archive-search-input') {
+        input.focus();
+      }
+    });
+  }
+
   function initProjectLedger() {
     document.querySelectorAll<HTMLElement>('[data-archive-root]').forEach((root) => {
       if (root.dataset.bound === 'true') return;
@@ -303,10 +327,48 @@ const counts = Object.fromEntries(
       const emptyMsg = root.querySelector<HTMLElement>('[data-archive-empty-msg]');
       const resetBtn = root.querySelector<HTMLButtonElement>('[data-archive-reset]');
 
+      const validCategories = new Set(Array.from(pills).map((btn) => btn.dataset.filterCat || 'all'));
+
       let activeCategory = 'all';
       let query = '';
 
-      function applyFilter() {
+      // 初始化从 URL 读取 ?cat=&q=（白名单校验分类，忽略非法参数）
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlCat = params.get('cat');
+        if (urlCat && validCategories.has(urlCat)) {
+          activeCategory = urlCat;
+        }
+        const urlQ = params.get('q');
+        if (urlQ) {
+          query = urlQ;
+          if (input) input.value = urlQ;
+        }
+      } catch {}
+
+      function syncUrlState() {
+        try {
+          const url = new URL(window.location.href);
+          if (activeCategory !== 'all') {
+            url.searchParams.set('cat', activeCategory);
+          } else {
+            url.searchParams.delete('cat');
+          }
+          const trimmed = query.trim();
+          if (trimmed) {
+            url.searchParams.set('q', trimmed);
+          } else {
+            url.searchParams.delete('q');
+          }
+          const nextHref = `${url.pathname}${url.search}${url.hash}`;
+          const currentHref = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+          if (nextHref !== currentHref) {
+            window.history.replaceState(window.history.state, '', nextHref);
+          }
+        } catch {}
+      }
+
+      function applyFilter(syncUrl = true) {
         let visible = 0;
         const q = query.trim().toLowerCase();
 
@@ -356,32 +418,36 @@ const counts = Object.fromEntries(
           btn.classList.toggle('text-[var(--ink-soft)]', !isActive);
           btn.classList.toggle('border-[var(--border-strong)]', !isActive);
         });
+
+        if (syncUrl) {
+          syncUrlState();
+        }
       }
 
       function resetAll() {
         activeCategory = 'all';
         query = '';
         if (input) input.value = '';
-        applyFilter();
+        applyFilter(true);
       }
 
       pills.forEach((btn) => {
         btn.addEventListener('click', () => {
           activeCategory = btn.dataset.filterCat || 'all';
-          applyFilter();
+          applyFilter(true);
         });
       });
 
       input?.addEventListener('input', () => {
         query = input.value;
-        applyFilter();
+        applyFilter(true);
       });
 
       input?.addEventListener('keydown', (event) => {
-        if (event.isComposing || event.key === 'Process') return;
+        if (event.isComposing || Reflect.get(event, 'keyCode') === 229 || event.key === 'Process') return;
         if (event.key === 'Enter') {
           event.preventDefault();
-          applyFilter();
+          applyFilter(true);
           const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           listEl?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
         }
@@ -392,36 +458,38 @@ const counts = Object.fromEntries(
 
       items.forEach((item) => {
         const toggles = item.querySelectorAll<HTMLButtonElement>('[data-ledger-toggle]');
+        const primaryToggle = item.querySelector<HTMLButtonElement>('[data-ledger-primary-toggle]');
         const drawer = item.querySelector<HTMLElement>('[data-ledger-drawer]');
         toggles.forEach((btn) => {
           btn.addEventListener('click', () => {
             const next = item.dataset.open !== 'true';
             item.dataset.open = String(next);
-            if (drawer) drawer.inert = !next;
-            toggles.forEach((t) => t.setAttribute('aria-expanded', String(next)));
+            if (drawer) {
+              drawer.inert = !next;
+              if (next) {
+                drawer.querySelectorAll<HTMLImageElement>('img[data-deferred-src]').forEach((img) => {
+                  const deferred = img.dataset.deferredSrc;
+                  if (deferred && !img.getAttribute('src')) {
+                    img.src = deferred;
+                    img.removeAttribute('data-deferred-src');
+                  }
+                });
+              }
+            }
+            primaryToggle?.setAttribute('aria-expanded', String(next));
           });
         });
       });
+
+      // 应用 URL 初始筛选态（不覆写干净 URL）
+      applyFilter(false);
     });
 
-    if (!(window as any).__zhixingSlashBound) {
-      (window as any).__zhixingSlashBound = true;
-      document.addEventListener('keydown', (event) => {
-        if (event.isComposing || event.key === 'Process') return;
-        if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
-        if (document.querySelector('dialog[open]')) return;
-        const tag = (document.activeElement?.tagName || '').toLowerCase();
-        if (tag === 'input' || tag === 'textarea' || (document.activeElement as HTMLElement)?.isContentEditable) {
-          return;
-        }
-        const searchInput = document.querySelector<HTMLInputElement>('[data-archive-search]');
-        if (searchInput) {
-          event.preventDefault();
-          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          searchInput.focus();
-          searchInput.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
-        }
-      });
+    focusSearchIfHashMatches();
+
+    if (!(window as any).__zhixingHashSearchBound) {
+      (window as any).__zhixingHashSearchBound = true;
+      window.addEventListener('hashchange', focusSearchIfHashMatches);
     }
   }
 

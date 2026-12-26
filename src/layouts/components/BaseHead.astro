@@ -25,7 +25,7 @@ export interface HeadProps {
 
 type Props = HeadProps;
 
-const DEFAULT_OG_IMAGE = '/images/projects/tianshu-mac-console-home.jpg';
+const DEFAULT_OG_IMAGE = '/images/og-zhixing-default.png';
 
 const {
   title,
@@ -50,8 +50,7 @@ const jsonLdEntries = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" type="image/png" href="/favicon.png" />
 <meta name="generator" content={Astro.generator} />
-<meta name="theme-color" content="#f2f2f0" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#0a0b0d" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#f2f2f0" data-theme-color />
 {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonicalURL} />}
 
 <link rel="preload" as="font" type="font/woff2" href={inter400Woff2} crossorigin />
@@ -111,6 +110,10 @@ const jsonLdEntries = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 
     const applyThemeToDoc = (doc, theme) => {
       doc.documentElement.dataset.theme = theme;
+      const meta = doc.querySelector('meta[name="theme-color"]');
+      if (meta) {
+        meta.setAttribute('content', theme === 'dark' ? '#0a0b0d' : '#f2f2f0');
+      }
     };
 
     applyThemeToDoc(document, resolveTheme());

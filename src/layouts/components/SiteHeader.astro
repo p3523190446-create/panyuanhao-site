@@ -3,16 +3,16 @@ import { AUTHOR } from '../../consts';
 
 const pathname = Astro.url.pathname;
 const navItems = [
-  { href: '/#featured', label: '精选代表作', match: pathname === '/' },
+  { href: '/#featured', label: '精选代表作', match: false, homeSpy: 'featured' },
   { href: '/projects/', label: '全部项目', match: pathname.startsWith('/projects') },
-  { href: '/#honors', label: '荣誉与轨迹', match: false },
+  { href: '/#honors', label: '荣誉与轨迹', match: false, homeSpy: 'honors' },
   { href: '/about/', label: '关于', match: pathname.startsWith('/about') }
 ];
 ---
 
-<header class="site-header">
+<header class="site-header" data-site-header>
   <div class="zhixing-container">
-    <div class="h-14 sm:h-15 flex items-center justify-between gap-4">
+    <div class="h-14 sm:h-[60px] flex items-center justify-between gap-3 sm:gap-4">
       <a href="/" class="flex items-center gap-2.5 group min-w-0">
         <span class="status-dot" aria-hidden="true"></span>
         <span class="font-bold text-base sm:text-lg tracking-tight text-[var(--ink)] whitespace-nowrap">
@@ -23,12 +23,13 @@ const navItems = [
         </span>
       </a>
 
-      <div class="flex items-center gap-3 sm:gap-5">
+      <div class="flex items-center gap-2 sm:gap-4">
         <nav aria-label="主导航" class="hidden md:flex items-center gap-4 text-[13.5px]">
           {
             navItems.map((item) => (
               <a
                 href={item.href}
+                data-home-nav={item.homeSpy}
                 aria-current={item.match ? 'page' : undefined}
                 class:list={[
                   'whitespace-nowrap py-2 px-1 transition-colors',
@@ -40,6 +41,28 @@ const navItems = [
             ))
           }
         </nav>
+
+        <button
+          type="button"
+          class="mobile-search-btn sm:hidden"
+          data-header-search
+          aria-label="搜索项目"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <line x1="20" y1="20" x2="16.2" y2="16.2" />
+          </svg>
+        </button>
 
         <button
           type="button"
@@ -73,9 +96,10 @@ const navItems = [
         navItems.map((item) => (
           <a
             href={item.href}
+            data-home-nav={item.homeSpy}
             aria-current={item.match ? 'page' : undefined}
             class:list={[
-              'whitespace-nowrap inline-flex items-center min-h-[40px] px-1.5',
+              'whitespace-nowrap inline-flex items-center min-h-[40px] px-1.5 transition-colors',
               item.match ? 'text-[var(--ink)] font-semibold' : 'text-[var(--muted)]'
             ]}
           >
@@ -88,9 +112,15 @@ const navItems = [
 </header>
 
 <script>
+  let cleanupHomeSpy: (() => void) | null = null;
+
   function syncThemeButton() {
     const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
     const isDark = theme === 'dark';
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta) {
+      meta.content = isDark ? '#0a0b0d' : '#f2f2f0';
+    }
     document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(isDark));
       btn.setAttribute('aria-label', isDark ? '切换到工业浅色界面' : '切换到暗夜终端界面');
@@ -101,8 +131,127 @@ const navItems = [
     });
   }
 
+  function syncHeaderHeight() {
+    const header = document.querySelector<HTMLElement>('[data-site-header]');
+    if (!header) return;
+    const h = Math.ceil(header.getBoundingClientRect().height);
+    if (h > 0) {
+      document.documentElement.style.setProperty('--site-header-h', `${h}px`);
+    }
+  }
+
+  function navigateToProjectSearch() {
+    const input = document.querySelector<HTMLInputElement>('[data-archive-search]');
+    if (input) {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      input.focus();
+      input.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+      return;
+    }
+    const navLink = document.createElement('a');
+    navLink.href = '/projects/#archive-search-input';
+    navLink.style.display = 'none';
+    document.body.appendChild(navLink);
+    navLink.click();
+    navLink.remove();
+  }
+
+  function initHomeScrollSpy() {
+    if (cleanupHomeSpy) {
+      cleanupHomeSpy();
+      cleanupHomeSpy = null;
+    }
+
+    const featuredEl = document.getElementById('featured');
+    const honorsEl = document.getElementById('honors');
+    if (!featuredEl || !honorsEl) return;
+
+    const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-home-nav]'));
+    if (navLinks.length === 0) return;
+
+    const tracked = [
+      { id: 'featured', el: featuredEl },
+      { id: 'honors', el: honorsEl }
+    ];
+    const visibleIds = new Set<string>();
+
+    const applyActive = (activeId: string | null) => {
+      navLinks.forEach((link) => {
+        const isCurrent = Boolean(activeId && link.dataset.homeNav === activeId);
+        if (isCurrent) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+        link.classList.toggle('text-[var(--ink)]', isCurrent);
+        link.classList.toggle('font-semibold', isCurrent);
+        link.classList.toggle('text-[var(--muted)]', !isCurrent);
+      });
+    };
+
+    const resolveActive = () => {
+      const headerH =
+        parseInt(getComputedStyle(document.documentElement).getPropertyValue('--site-header-h'), 10) || 64;
+      const pivot = headerH + 80;
+      let activeId: string | null = null;
+      for (const item of tracked) {
+        const rect = item.el.getBoundingClientRect();
+        if (rect.top <= pivot && rect.bottom > headerH + 24) {
+          activeId = item.id;
+        }
+      }
+      if (!activeId && visibleIds.size > 0) {
+        const firstVisible = tracked.find((t) => visibleIds.has(t.id));
+        if (firstVisible) {
+          const rect = firstVisible.el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.45 && rect.bottom > headerH + 24) {
+            activeId = firstVisible.id;
+          }
+        }
+      }
+      applyActive(activeId);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            visibleIds.add(entry.target.id);
+          } else {
+            visibleIds.delete(entry.target.id);
+          }
+        });
+        resolveActive();
+      },
+      { rootMargin: '-15% 0px -45% 0px', threshold: [0, 0.1] }
+    );
+
+    tracked.forEach((item) => observer.observe(item.el));
+
+    let rafPending = false;
+    const onScroll = () => {
+      if (rafPending) return;
+      rafPending = true;
+      window.requestAnimationFrame(() => {
+        rafPending = false;
+        resolveActive();
+      });
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    resolveActive();
+
+    cleanupHomeSpy = () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+    };
+  }
+
   function initHeaderActions() {
     syncThemeButton();
+    syncHeaderHeight();
+    initHomeScrollSpy();
+
     document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
       if (btn.dataset.bound === 'true') return;
       btn.dataset.bound = 'true';
@@ -119,17 +268,31 @@ const navItems = [
     document.querySelectorAll<HTMLButtonElement>('[data-header-search]').forEach((btn) => {
       if (btn.dataset.bound === 'true') return;
       btn.dataset.bound = 'true';
-      btn.addEventListener('click', () => {
-        const input = document.querySelector<HTMLInputElement>('[data-archive-search]');
-        if (input) {
-          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          input.focus();
-          input.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
-        } else {
-          window.location.href = '/projects/#archive-search-input';
+      btn.addEventListener('click', navigateToProjectSearch);
+    });
+
+    if (!(window as any).__zhixingHeaderGlobalsBound) {
+      (window as any).__zhixingHeaderGlobalsBound = true;
+      window.addEventListener('resize', syncHeaderHeight, { passive: true });
+      document.addEventListener('astro:before-swap', () => {
+        if (cleanupHomeSpy) {
+          cleanupHomeSpy();
+          cleanupHomeSpy = null;
         }
       });
-    });
+      document.addEventListener('keydown', (event) => {
+        if (event.isComposing || Reflect.get(event, 'keyCode') === 229 || event.key === 'Process') return;
+        if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+        if (document.querySelector('dialog[open]')) return;
+        const active = document.activeElement as HTMLElement | null;
+        const tag = (active?.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || active?.isContentEditable) {
+          return;
+        }
+        event.preventDefault();
+        navigateToProjectSearch();
+      });
+    }
   }
 
   initHeaderActions();

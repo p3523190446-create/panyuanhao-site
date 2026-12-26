@@ -2,6 +2,7 @@
 import BaseHead, { type HeadProps } from './components/BaseHead.astro';
 import SiteHeader from './components/SiteHeader.astro';
 import SiteFooter from './components/SiteFooter.astro';
+import { AUTHOR } from '../consts';
 
 type Props = HeadProps;
 
@@ -27,12 +28,33 @@ const { title, description, image, imageAlt, ogType, noindex, jsonLd } = Astro.p
       跳到正文内容
     </a>
     <SiteHeader />
+    <div class="print-only zhixing-container pt-2">
+      <div class="print-dossier-header font-mono-tabular">
+        {AUTHOR.brand} · {AUTHOR.name}｜https://panyuanhao.com｜电话 {AUTHOR.phone} · 邮箱 {AUTHOR.email}
+      </div>
+    </div>
     <main id="main-content" tabindex="-1" class="min-h-[calc(100svh-160px)] focus:outline-none">
       <slot />
     </main>
+    <div
+      class="sr-only"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      data-live-announcer
+    ></div>
     <SiteFooter />
 
     <script>
+      function announceLive(message: string) {
+        const announcer = document.querySelector<HTMLElement>('[data-live-announcer]');
+        if (!announcer) return;
+        announcer.textContent = '';
+        window.requestAnimationFrame(() => {
+          announcer.textContent = message;
+        });
+      }
+
       function setupIndustrialMotion() {
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let ticking = false;
@@ -60,6 +82,32 @@ const { title, description, image, imageAlt, ogType, noindex, jsonLd } = Astro.p
           window.addEventListener('resize', onScroll, { passive: true });
         }
 
+        if (!(window as any).__zhixingPrintBound) {
+          (window as any).__zhixingPrintBound = true;
+          let autoOpenedDetails: HTMLDetailsElement[] = [];
+
+          window.addEventListener('beforeprint', () => {
+            autoOpenedDetails = [];
+            document
+              .querySelectorAll<HTMLDetailsElement>('details.editorial-disclosure')
+              .forEach((el) => {
+                if (!el.open) {
+                  el.open = true;
+                  autoOpenedDetails.push(el);
+                }
+              });
+          });
+
+          window.addEventListener('afterprint', () => {
+            autoOpenedDetails.forEach((el) => {
+              if (el.isConnected) {
+                el.open = false;
+              }
+            });
+            autoOpenedDetails = [];
+          });
+        }
+
         if (!reducedMotion) {
           document.querySelectorAll<HTMLElement>('[data-spot]').forEach((card) => {
             if (card.dataset.spotBound === 'true') return;
@@ -71,6 +119,14 @@ const { title, description, image, imageAlt, ogType, noindex, jsonLd } = Astro.p
             });
           });
         }
+
+        document.querySelectorAll<HTMLButtonElement>('[data-print-trigger]').forEach((btn) => {
+          if (btn.dataset.printBound === 'true') return;
+          btn.dataset.printBound = 'true';
+          btn.addEventListener('click', () => {
+            window.print();
+          });
+        });
 
         document.querySelectorAll<HTMLButtonElement>('[data-copy-text]').forEach((btn) => {
           if (btn.dataset.copyBound === 'true') return;
@@ -91,6 +147,8 @@ const { title, description, image, imageAlt, ogType, noindex, jsonLd } = Astro.p
               (document as unknown as { execCommand?: (cmd: string) => boolean }).execCommand?.('copy');
               ta.remove();
             }
+            const copyLabel = btn.dataset.copyLabel || '内容';
+            announceLive(`已复制${copyLabel}到剪贴板`);
             btn.dataset.copied = 'true';
             btn.textContent = '已复制 ✓';
             window.setTimeout(() => {

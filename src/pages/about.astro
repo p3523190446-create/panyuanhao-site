@@ -37,15 +37,26 @@ const aboutJsonLd = {
 >
   <div class="hero-ambient pt-10 pb-10">
     <div class="zhixing-container max-w-4xl">
-      <nav aria-label="页面路径" class="text-[13px] text-[var(--muted)] mb-4 flex items-center gap-2">
-        <a href="/" class="hover:text-[var(--ink)] py-1">首页</a>
+      <nav aria-label="页面路径" class="text-[13px] text-[var(--muted)] mb-3 flex items-center gap-2 no-print">
+        <a href="/" class="inline-flex items-center min-h-[38px] hover:text-[var(--ink)]">首页</a>
         <span aria-hidden="true">/</span>
         <span class="text-[var(--ink)] font-medium" aria-current="page">关于</span>
       </nav>
-      <h1 class="text-3xl sm:text-5xl font-bold tracking-[0.01em]">关于潘元昊</h1>
-      <p class="text-base sm:text-lg text-[var(--ink-soft)] mt-3 leading-relaxed max-w-2xl">
-        {AUTHOR.school} · 围绕「嵌入式硬件控制 + 边缘视觉 + 现场落地」做长期工程积累。
-      </p>
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 class="text-3xl sm:text-5xl font-bold tracking-[0.01em]">关于潘元昊</h1>
+          <p class="text-base sm:text-lg text-[var(--ink-soft)] mt-3 leading-relaxed max-w-2xl">
+            {AUTHOR.school} · 围绕「嵌入式硬件控制 + 边缘视觉 + 现场落地」做长期工程积累。
+          </p>
+        </div>
+        <button
+          type="button"
+          class="btn-editorial-secondary text-xs min-h-[38px] py-1.5 px-3.5 self-start sm:self-end cursor-pointer no-print"
+          data-print-trigger
+        >
+          打印 / 存 PDF
+        </button>
+      </div>
     </div>
   </div>
 
@@ -89,7 +100,7 @@ const aboutJsonLd = {
               <div class="pt-2.5 border-t border-[var(--border)] flex flex-wrap items-center gap-4">
                 <button
                   type="button"
-                  class="min-h-[38px] px-3 py-1.5 rounded border border-[var(--border-strong)] bg-[var(--surface)] text-[13px] font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-text)] cursor-pointer"
+                  class="min-h-[38px] px-3 py-1.5 rounded border border-[var(--border-strong)] bg-[var(--surface)] text-[13px] font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-text)] cursor-pointer no-print"
                   data-lightbox-trigger
                   data-src={h.docPreview}
                   data-caption={h.docPreviewCaption}
@@ -137,11 +148,11 @@ const aboutJsonLd = {
         <div class="contact-card">
           <div class="text-[13px] text-[var(--muted)] font-medium">手机 / 电话直拨</div>
           <div class="font-mono-tabular text-base font-bold text-[var(--ink)]">{AUTHOR.phone}</div>
-          <div class="flex flex-wrap gap-2 pt-1 mt-auto">
+          <div class="contact-actions flex flex-wrap gap-2 pt-1 mt-auto">
             <a href={`tel:${AUTHOR.phone}`} class="btn-editorial-primary text-[13px] min-h-[38px] py-1.5 px-3">
               拨打电话
             </a>
-            <button type="button" class="copy-chip" data-copy-text={AUTHOR.phone} aria-label="复制联系电话">
+            <button type="button" class="copy-chip" data-copy-text={AUTHOR.phone} data-copy-label="手机号" aria-label="复制联系电话">
               复制号码
             </button>
           </div>
@@ -150,8 +161,8 @@ const aboutJsonLd = {
         <div class="contact-card">
           <div class="text-[13px] text-[var(--muted)] font-medium">微信号</div>
           <div class="font-mono-tabular text-base font-bold text-[var(--ink)]">{AUTHOR.wechat}</div>
-          <div class="flex flex-wrap gap-2 pt-1 mt-auto">
-            <button type="button" class="btn-editorial-primary text-[13px] min-h-[38px] py-1.5 px-3 cursor-pointer" data-copy-text={AUTHOR.wechat} aria-label="复制微信号">
+          <div class="contact-actions flex flex-wrap gap-2 pt-1 mt-auto">
+            <button type="button" class="btn-editorial-primary text-[13px] min-h-[38px] py-1.5 px-3 cursor-pointer" data-copy-text={AUTHOR.wechat} data-copy-label="微信号" aria-label="复制微信号">
               复制微信号
             </button>
           </div>
@@ -160,11 +171,11 @@ const aboutJsonLd = {
         <div class="contact-card">
           <div class="text-[13px] text-[var(--muted)] font-medium">电子邮箱</div>
           <div class="font-mono-tabular text-[15px] font-bold text-[var(--ink)] break-all">{AUTHOR.email}</div>
-          <div class="flex flex-wrap gap-2 pt-1 mt-auto">
+          <div class="contact-actions flex flex-wrap gap-2 pt-1 mt-auto">
             <a href={`mailto:${AUTHOR.email}`} class="btn-editorial-primary text-[13px] min-h-[38px] py-1.5 px-3">
               发送邮件
             </a>
-            <button type="button" class="copy-chip" data-copy-text={AUTHOR.email} aria-label="复制电子邮箱">
+            <button type="button" class="copy-chip" data-copy-text={AUTHOR.email} data-copy-label="电子邮箱" aria-label="复制电子邮箱">
               复制邮箱
             </button>
           </div>
